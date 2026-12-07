@@ -118,7 +118,9 @@ Column {
   component PresetRow: Item {
     id: presetRow
     property string mode: "light"
+    property bool last: false
     width: parent.width; height: controlFrame.height / 6
+    Ui.PanelSeparator { visible: !presetRow.last; anchors.bottom: parent.bottom; width: parent.width; foreground: Commons.Color.popups.text }
     RowTitle { text: presetRow.mode === "light" ? "Light preset" : "Dark preset" }
     FieldSlot {
     HalfSlot {
@@ -353,7 +355,7 @@ Column {
             Ui.PanelSeparator { anchors.bottom: parent.bottom; width: parent.width; foreground: Commons.Color.popups.text }
           }
           PresetRow { mode: "light" }
-          PresetRow { mode: "dark" }
+          PresetRow { mode: "dark"; last: true }
         }
       }
     }
