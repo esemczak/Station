@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thank you for reporting. A bug we can reproduce gets fixed first, so the steps and the environment matter most.
-        Questions and ideas go to [Discussions](https://github.com/Yakumy/Station/discussions). A bug that also happens with Station disabled belongs to [Omarchy](https://github.com/omacom/omarchy/issues).
+        A bug that also happens with Station disabled belongs to [Omarchy](https://github.com/omacom/omarchy/issues).
 
   - type: dropdown
     id: area

@@ -5,10 +5,10 @@
     <a href="https://omarchy.org"><img src="https://img.shields.io/badge/Omarchy-4.5-A6B465?style=flat-square" alt="Omarchy 4.5"></a>
     <a href="manifest.json"><img src="https://img.shields.io/badge/Station-4.5.4-A6B465?style=flat-square" alt="Station 4.5.4"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-A6B465?style=flat-square" alt="Apache 2.0 license"></a>
-    <a href="https://github.com/Yakumy/Station/stargazers"><img src="https://img.shields.io/github/stars/Yakumy/Station?style=flat-square&color=A6B465" alt="GitHub stars"></a>
   </p>
   <p>
-    <a href="https://contest.omarchy.org/plugins-2026-autumn/station"><img src="docs/assets/readme/contest-vote-banner.svg" width="100%" alt="Station is in the Top 100 of the Omarchy plugin contest. Your vote can take it to the Top 10. Vote before 27 Nov 2026, 16:00 UTC."></a>
+    A personal fork of <a href="https://github.com/Yakumy/Station">Yakumy/Station</a>.
+    It is not published to the Omarchy plugin marketplace.
   </p>
   <p>
     <a href="#install-update-uninstall">Install</a> ·
@@ -40,7 +40,7 @@ you are "Stationary", right? That's where the name Station comes from.
 To install Station:
 
 ```bash
-omarchy plugin add https://github.com/Yakumy/Station.git --enable
+omarchy plugin add https://github.com/esemczak/Station.git --enable
 ```
 
 To update Station:

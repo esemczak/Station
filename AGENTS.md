@@ -25,7 +25,7 @@ nothing useful, try the source file.
 | UI | `design-system`, then `design/tokens`, `design/components` or `design/layouts` |
 | The bar | `omarchy-bar#rules` |
 | Tests | `testing#run-the-checks`. Real hardware: `hardware-testing` |
-| Install, publish, marketplace | `releasing` |
+| Install, publish | `releasing` |
 | A design choice you want to change | `decisions` |
 | Videos, banners, screenshots, GIFs, themes | `branding` |
 | What a version changed | `CHANGELOG`, one version at a time |

@@ -38,7 +38,7 @@ python3 docs/find.py contracts/bars#controls   # print one section
 | [Qualify a change on real hardware](hardware-testing.md) | Prepare, capture, cases to run, restore, operator results. Asks the user first. | 1400 |
 | [Omarchy's bar and Station's bar](omarchy-bar.md) | How Station's bar is compared with Omarchy's, how to close a gap, what Station adds, its own widgets. | 1600 |
 | [Platform findings](platform-findings.md) | How Hyprland, Omarchy and Quickshell behave: evidence tags, tested versions, known traps, what was never tested. Index of the per-topic findings. | 2900 |
-| [Releasing](releasing.md) | Update the installed plugin, publish dev and main, submit to the marketplace. | 1100 |
+| [Releasing](releasing.md) | Update the installed plugin and publish dev and main to the fork. | 800 |
 | [Testing](testing.md) | Run the checks, test layout, QML harnesses, CI, evidence tags, coverage gaps. | 1900 |
 | [Widgets that need their own service](widget-services.md) | For plugin authors: how a widget reaches its own service on a replacement bar. | 900 |
 <!-- /index -->
