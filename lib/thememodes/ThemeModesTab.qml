@@ -97,6 +97,18 @@ Column {
     showLabel: false
     foreground: root.tokens.textPrimary
   }
+  // Six rows leave no room for a title above a field, so each title sits on the left
+  // and its field on the right, both centered in the row.
+  component InlineTitle: PanelUi.ControlLabel {
+    anchors.top: undefined
+    anchors.verticalCenter: parent.verticalCenter
+    width: parent.width * 0.38 - Style.space(8)
+  }
+  component FieldSlot: Item {
+    x: parent.width * 0.38
+    width: parent.width * 0.62
+    height: parent.height
+  }
   component HalfSlot: Item {
     property bool second: false
     x: second ? parent.width / 2 : 0
@@ -108,6 +120,7 @@ Column {
     property string mode: "light"
     width: parent.width; height: controlFrame.height / 6
     RowTitle { text: presetRow.mode === "light" ? "Light preset" : "Dark preset" }
+    FieldSlot {
     HalfSlot {
       PanelUi.ControlButton {
         objectName: presetRow.mode + "ThemeButton"
@@ -124,7 +137,10 @@ Column {
         onClicked: root.openPicker(presetRow.mode, "background")
       }
     }
+    }
     RowHint {
+      anchors.right: undefined
+      width: parent.width * 0.38 - root.tokens.space2
       text: {
         var name = ThemeModes.themeFor(root.prefs, presetRow.mode)
         if (!name) return "Not chosen"
@@ -263,19 +279,22 @@ Column {
           spacing: 0
           Item {
             width: parent.width; height: controlFrame.height / 6
-            RowTitle { text: "Mode" }
-            RowDropdown {
-              id: modeDropdown
-              objectName: "themeModeDropdown"
-              options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]
-              onChanged: function(value) { root.service.setThemeMode(value) }
+            InlineTitle { text: "Mode" }
+            FieldSlot {
+              RowDropdown {
+                id: modeDropdown
+                objectName: "themeModeDropdown"
+                options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]
+                onChanged: function(value) { root.service.setThemeMode(value) }
+              }
             }
             Binding { target: modeDropdown; property: "value"; value: root.prefs.mode }
             Ui.PanelSeparator { anchors.bottom: parent.bottom; width: parent.width; foreground: Commons.Color.popups.text }
           }
           Item {
             width: parent.width; height: controlFrame.height / 6
-            RowTitle { text: "Switching" }
+            InlineTitle { text: "Switching" }
+            FieldSlot {
             RowDropdown {
               id: switchingDropdown
               objectName: "themeSwitchingDropdown"
@@ -286,6 +305,7 @@ Column {
                 else { root.service.setThemeModeSource(value); root.service.setThemeModeAutomatic(true) }
               }
             }
+            }
             Binding { target: switchingDropdown; property: "value"; value: root.prefs.automatic ? root.prefs.source : "manual" }
             Ui.PanelSeparator { anchors.bottom: parent.bottom; width: parent.width; foreground: Commons.Color.popups.text }
           }
@@ -293,7 +313,8 @@ Column {
             width: parent.width; height: controlFrame.height / 6
             enabled: root.prefs.automatic && root.prefs.source === "schedule"
             opacity: enabled ? 1 : root.tokens.disabledOpacity
-            RowTitle { text: "Light from · Dark from" }
+            InlineTitle { text: "Light · dark from" }
+            FieldSlot {
             HalfSlot {
               RowDropdown {
                 id: lightStart
@@ -313,12 +334,18 @@ Column {
               }
               Binding { target: darkStart; property: "value"; value: root.prefs.darkStart }
             }
+            }
             Ui.PanelSeparator { anchors.bottom: parent.bottom; width: parent.width; foreground: Commons.Color.popups.text }
           }
           Item {
             width: parent.width; height: controlFrame.height / 6
-            RowTitle { text: "Status" }
-            RowHint {
+            InlineTitle { text: "Status" }
+            Caption {
+              x: parent.width * 0.38 + root.tokens.space2
+              width: parent.width * 0.62 - root.tokens.space2 * 2
+              anchors.verticalCenter: parent.verticalCenter
+              wrapMode: Text.NoWrap
+              elide: Text.ElideRight
               text: !root.owner ? ""
                 : root.prefs.automatic && root.prefs.source === "battery" ? root.owner.status + " · dark on battery, light on power"
                 : root.owner.status

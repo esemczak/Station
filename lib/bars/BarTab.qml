@@ -42,6 +42,19 @@ Column {
     font.pixelSize: Style.font.caption
   }
 
+  // Six rows leave no room for a title above a dropdown, so dropdown rows put the
+  // title on the left and the field on the right, both centered in the row.
+  component InlineTitle: PanelUi.ControlLabel {
+    anchors.top: undefined
+    anchors.verticalCenter: parent.verticalCenter
+    width: parent.width * 0.38 - Style.space(8)
+  }
+  component FieldSlot: Item {
+    x: parent.width * 0.38
+    width: parent.width * 0.62
+    height: parent.height
+  }
+
   PanelUi.FeatureGeometry { id: geometry }
 
   Item {
@@ -140,23 +153,25 @@ Column {
             id: positionRow
             width: parent.width
             height: controlFrame.height / 6
-            PanelUi.ControlLabel { text: "POSITION" }
-            PanelUi.ControlDropdown {
-              id: positionDropdown
-              objectName: "barPositionDropdown"
-              height: Style.spacing.controlHeight
-              showLabel: false
-              options: [
-                { value: "top", label: "Top" },
-                { value: "bottom", label: "Bottom" },
-                { value: "left", label: "Left" },
-                { value: "right", label: "Right" }
-              ]
-              enabled: root.selectedDisplay !== null && root.selectedBar.enabled
-              opacity: enabled ? 1 : root.tokens.disabledOpacity
-              onChanged: function(value) {
-                if (root.service && root.selectedDisplay)
-                  root.service.setMonitorBarPosition(root.selectedDisplay.name, value)
+            InlineTitle { text: "POSITION" }
+            FieldSlot {
+              PanelUi.ControlDropdown {
+                id: positionDropdown
+                objectName: "barPositionDropdown"
+                height: Style.spacing.controlHeight
+                showLabel: false
+                options: [
+                  { value: "top", label: "Top" },
+                  { value: "bottom", label: "Bottom" },
+                  { value: "left", label: "Left" },
+                  { value: "right", label: "Right" }
+                ]
+                enabled: root.selectedDisplay !== null && root.selectedBar.enabled
+                opacity: enabled ? 1 : root.tokens.disabledOpacity
+                onChanged: function(value) {
+                  if (root.service && root.selectedDisplay)
+                    root.service.setMonitorBarPosition(root.selectedDisplay.name, value)
+                }
               }
             }
             Binding {
@@ -293,22 +308,24 @@ Column {
             id: backgroundRow
             width: parent.width
             height: controlFrame.height / 6
-            PanelUi.ControlLabel { text: "BACKGROUND" }
-            PanelUi.ControlDropdown {
-              id: backgroundDropdown
-              objectName: "barBackgroundDropdown"
-              height: Style.spacing.controlHeight
-              showLabel: false
-              options: [
-                { value: "solid", label: "Solid color" },
-                { value: "transparent", label: "Transparent" },
-                { value: "blur", label: "Blur" }
-              ]
-              enabled: root.selectedDisplay !== null
-              opacity: enabled ? 1 : root.tokens.disabledOpacity
-              onChanged: function(value) {
-                if (root.service && root.selectedDisplay)
-                  root.service.setMonitorBarBackground(root.selectedDisplay.name, value)
+            InlineTitle { text: "BACKGROUND" }
+            FieldSlot {
+              PanelUi.ControlDropdown {
+                id: backgroundDropdown
+                objectName: "barBackgroundDropdown"
+                height: Style.spacing.controlHeight
+                showLabel: false
+                options: [
+                  { value: "solid", label: "Solid color" },
+                  { value: "transparent", label: "Transparent" },
+                  { value: "blur", label: "Blur" }
+                ]
+                enabled: root.selectedDisplay !== null
+                opacity: enabled ? 1 : root.tokens.disabledOpacity
+                onChanged: function(value) {
+                  if (root.service && root.selectedDisplay)
+                    root.service.setMonitorBarBackground(root.selectedDisplay.name, value)
+                }
               }
             }
             Binding {
@@ -327,21 +344,23 @@ Column {
             id: styleRow
             width: parent.width
             height: controlFrame.height / 6
-            PanelUi.ControlLabel { text: "STYLE" }
-            PanelUi.ControlDropdown {
-              id: styleDropdown
-              objectName: "barStyleDropdown"
-              height: Style.spacing.controlHeight
-              showLabel: false
-              options: [
-                { value: "default", label: "Omarchy default" },
-                { value: "pill", label: "Pill" }
-              ]
-              enabled: root.selectedDisplay !== null
-              opacity: enabled ? 1 : root.tokens.disabledOpacity
-              onChanged: function(value) {
-                if (root.service && root.selectedDisplay)
-                  root.service.setMonitorBarStyle(root.selectedDisplay.name, value)
+            InlineTitle { text: "STYLE" }
+            FieldSlot {
+              PanelUi.ControlDropdown {
+                id: styleDropdown
+                objectName: "barStyleDropdown"
+                height: Style.spacing.controlHeight
+                showLabel: false
+                options: [
+                  { value: "default", label: "Omarchy default" },
+                  { value: "pill", label: "Pill" }
+                ]
+                enabled: root.selectedDisplay !== null
+                opacity: enabled ? 1 : root.tokens.disabledOpacity
+                onChanged: function(value) {
+                  if (root.service && root.selectedDisplay)
+                    root.service.setMonitorBarStyle(root.selectedDisplay.name, value)
+                }
               }
             }
             Binding {
