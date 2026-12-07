@@ -52,3 +52,9 @@ test('the calendar is six Monday-first weeks with today marked', () => {
   assert.equal(days.find(d => d.today).day, 7);
   assert.equal(days.filter(d => d.currentMonth).length, 31);
 });
+
+test('the overlay stays black on any theme, so an OLED laptop panel is mostly off', () => {
+  const overlay = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../lib/displays/ScreensaverOverlay.qml'), 'utf8');
+  assert.match(overlay, /^  color: "black"$/m);
+  assert.doesNotMatch(overlay, /Color\.popups/);
+});

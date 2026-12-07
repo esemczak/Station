@@ -150,8 +150,11 @@ PanelUi.MonitorCanvas {
           { position: "bottom", glyph: "↓", x: 0.5, y: 0.76 },
           { position: "left", glyph: "←", x: 0.24, y: 0.5 }
         ]
+        // Arrows act only on the selected monitor, so a click that selects a monitor
+        // can never also move its bar.
         delegate: Item {
           required property var modelData
+          visible: monitorCard.isSelected
           width: Style.space(28)
           height: Style.space(28)
           x: monitorCard.width * modelData.x - width / 2
@@ -168,10 +171,7 @@ PanelUi.MonitorCanvas {
           MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: {
-              canvas.displaySelected(monitorCard.modelData.name)
-              canvas.service.setMonitorBarPosition(monitorCard.modelData.name, parent.modelData.position)
-            }
+            onClicked: canvas.service.setMonitorBarPosition(monitorCard.modelData.name, parent.modelData.position)
           }
         }
       }

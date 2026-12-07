@@ -37,12 +37,15 @@ test('bar tab is read-only for display geometry and exposes all requested contro
   assert.deepEqual(require('../../lib/panel/Tabs.js').labels(), ["Displays", "Workspaces", "Bar", "Windows", "Color Match", "Wallpaper", "Keybindings", "Settings", "Theme Modes"]);
   assert.match(tab, /"Selected: " \+ root\.selectedDisplay\.name/);
   assert.match(tab, /Bars\.BarLayout/);
-  assert.doesNotMatch(tab, /component PositionSelector|text: "POSITION"/);
+  assert.match(tab, /objectName: "barPositionDropdown"[\s\S]*?root\.service\.setMonitorBarPosition\(root\.selectedDisplay\.name, value\)/);
+  // A click that selects a monitor must not also move its bar: the arrows show on the selected monitor only.
+  assert.match(layout, /glyph: "←"[\s\S]*?delegate: Item \{[\s\S]*?visible: monitorCard\.isSelected/);
+  assert.doesNotMatch(layout, /displaySelected\(monitorCard\.modelData\.name\)\s*\n\s*canvas\.service\.setMonitorBarPosition/);
   assert.match(tab, /text: "CONTENT SIZE"/);
   assert.match(tab, /minimum: root\.selectedMinimumContentSize[\s\S]*?maximum: root\.selectedMaximumContentSize/);
   assert.match(tab, /setMonitorBarContentSize\(root\.selectedDisplay\.name, Math\.round\(value\)\)/);
   assert.match(tab, /"Maximum " \+ root\.selectedMaximumContentSize \+ " px — content needs more bar space\."/);
-  assert.equal((tab.match(/height: controlFrame\.height \/ 5/g) || []).length, 5);
+  assert.equal((tab.match(/height: controlFrame\.height \/ 6/g) || []).length, 6);
   assert.match(tab, /text: "WIDTH"/);
   assert.match(tab, /minimum: 1[\s\S]*?maximum: 100/);
   assert.match(tab, /setMonitorBarWidth\(root\.selectedDisplay\.name, Math\.round\(value\)\)/);

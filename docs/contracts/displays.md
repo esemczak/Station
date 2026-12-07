@@ -195,7 +195,10 @@ the screensaver of the separate `esemczak.monitor-layout` plugin.
   dismisses it. Disconnecting the external display stops it at once.
 - It is a top-layer overlay with no keyboard focus and no idle inhibitor. Omarchy's lock
   and display sleep still run. It is not a lock screen.
-- Colors are the theme's popup background, text and accent.
+- The overlay is always black with dim white text, and the theme accent, dimmed, marks
+  today. It ignores the theme on purpose: on an OLED panel black pixels are off, and a
+  light theme would light the whole laptop screen. This is the one exception to the
+  theme palette rule.
 - `ScreensaverBrightness.sh` runs with fixed argv and a validated percentage. It saves
   the exact backlight value, never brightens, takes new levels on stdin as `level:<n>`,
   and restores on stdin EOF, on a signal or when its launcher dies. A lock in

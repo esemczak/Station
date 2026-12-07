@@ -135,10 +135,46 @@ Column {
           anchors.fill: parent
           spacing: 0
 
+          // The edge of the selected monitor's bar. The arrows in the layout do the same.
+          Item {
+            id: positionRow
+            width: parent.width
+            height: controlFrame.height / 6
+            PanelUi.ControlLabel { text: "POSITION" }
+            PanelUi.ControlDropdown {
+              id: positionDropdown
+              objectName: "barPositionDropdown"
+              height: Style.spacing.controlHeight
+              showLabel: false
+              options: [
+                { value: "top", label: "Top" },
+                { value: "bottom", label: "Bottom" },
+                { value: "left", label: "Left" },
+                { value: "right", label: "Right" }
+              ]
+              enabled: root.selectedDisplay !== null && root.selectedBar.enabled
+              opacity: enabled ? 1 : root.tokens.disabledOpacity
+              onChanged: function(value) {
+                if (root.service && root.selectedDisplay)
+                  root.service.setMonitorBarPosition(root.selectedDisplay.name, value)
+              }
+            }
+            Binding {
+              target: positionDropdown
+              property: "value"
+              value: root.selectedBar.position
+            }
+            Ui.PanelSeparator {
+              anchors.bottom: parent.bottom
+              width: parent.width
+              foreground: Commons.Color.popups.text
+            }
+          }
+
           Item {
             id: contentSizeRow
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / 6
             PanelUi.ControlLabel { text: "CONTENT SIZE" }
             Caption {
               anchors.right: parent.right
@@ -181,7 +217,7 @@ Column {
           Item {
             id: heightRow
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / 6
             PanelUi.ControlLabel { text: "HEIGHT" }
             Caption {
               anchors.right: parent.right
@@ -213,7 +249,7 @@ Column {
           Item {
             id: widthRow
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / 6
             PanelUi.ControlLabel { text: "WIDTH" }
             Caption {
               anchors.right: parent.right
@@ -256,7 +292,7 @@ Column {
           Item {
             id: backgroundRow
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / 6
             PanelUi.ControlLabel { text: "BACKGROUND" }
             PanelUi.ControlDropdown {
               id: backgroundDropdown
@@ -290,7 +326,7 @@ Column {
           Item {
             id: styleRow
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / 6
             PanelUi.ControlLabel { text: "STYLE" }
             PanelUi.ControlDropdown {
               id: styleDropdown
