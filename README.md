@@ -7,10 +7,11 @@
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-A6B465?style=flat-square" alt="Apache 2.0 license"></a>
   </p>
   <p>
-    A personal fork of <a href="https://github.com/Yakumy/Station">Yakumy/Station</a>.
-    It is not published to the Omarchy plugin marketplace.
+    A personal fork of <a href="https://github.com/Yakumy/Station">Station by Yakumy</a>.
+    <a href="#about-this-fork">About this fork</a>
   </p>
   <p>
+    <a href="#about-this-fork">Fork</a> ·
     <a href="#install-update-uninstall">Install</a> ·
     <a href="#displays">Displays</a> ·
     <a href="#station--workspaces">Workspaces</a> ·
@@ -32,6 +33,32 @@ Station is a multi-monitor manager for Omarchy. It helps you arrange your monito
 layout, manage how workspaces are assigned, place and customize each monitor's bar,
 and set one wallpaper across all of your monitors. When you use a multi-monitor setup,
 you are "Stationary", right? That's where the name Station comes from.
+
+---
+
+## About this fork
+
+This repository is a personal fork of **[Station](https://github.com/Yakumy/Station)**,
+the Omarchy plugin created by [Yakumy](https://github.com/Yakumy). All credit for
+Station itself goes to its original author and contributors. For the official
+version, its releases and its support, go to the
+[original repository](https://github.com/Yakumy/Station).
+
+- The fork keeps the original plugin id, `yakumy.station`, so it installs in place of
+  the original and keeps your settings. Install one or the other, not both.
+- It is not published to the Omarchy plugin marketplace.
+- Report problems with this fork in [this fork's issues](https://github.com/esemczak/Station/issues),
+  not in the original repository.
+
+What this fork adds to the original:
+
+- **Theme Modes:** a light and a dark preset, switched by hand, by schedule or by
+  power source.
+- **Laptop screensaver:** a clock, calendar and weather on the laptop screen while you
+  work on an external display.
+- **Bar margin:** a per-monitor Margin slider for the Omarchy default bar style, from
+  flush with the screen edge to 32 px.
+- Smaller fixes to the bar position control and the panel's control rows.
 
 ---
 
@@ -243,4 +270,5 @@ python3 test/run.py        # portable checks
 python3 test/run.py all    # everything, needs a Wayland session
 ```
 
-Station is free and open source under the [Apache License 2.0](LICENSE).
+Station is free and open source under the [Apache License 2.0](LICENSE). The original
+is © Yakumy and contributors. This fork's changes are under the same license.
