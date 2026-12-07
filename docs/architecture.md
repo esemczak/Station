@@ -30,13 +30,15 @@ flowchart TD
   Service --> Color[ColorMatchController]
   Service --> Wallpaper[WallpaperController]
   Service --> Apps[OpenAppsController]
+  Service --> ThemeModes[ThemeModesController]
+  Service --> Saver[LaptopScreensaver]
 
   Service -- detached snapshot and closed actions --> Bridge[lib/BarBridge.js]
   Bridge --> Proxy[BarServiceProxy]
   Proxy --> PanelUi[StationPanel]
   Panel --> PanelUi
   PanelUi --> Session[PanelSession]
-  PanelUi --> Tabs[Eight feature tabs]
+  PanelUi --> Tabs[Nine feature tabs]
 ```
 
 ## Where things live
@@ -56,6 +58,7 @@ owner and its tab, so one change stays in one place.
 | `lib/windows/` | Window setting limits, Lua generation, save and read-back, Windows tab. |
 | `lib/color/` | Color Match: ICC profile generation, the toggle file, Color Match tab. |
 | `lib/wallpaper/` | Crop geometry, profiles, staging helper, theme listing, Wallpaper tab and theme carousel. `WallpaperSurfaces` draws what the owner has applied. |
+| `lib/thememodes/` | Light and dark presets, automatic switching, Theme Modes tab. |
 | `lib/keybindings/` | Bind table, conflict check, key picker, Keybindings tab. |
 | `lib/panel/` | Panel frame and lifecycle, panel intent, bridge contract and proxies, Settings tab, shared controls. `MonitorCanvas` and `MonitorCard` are the monitor arrangement that five tabs draw, and `DotGrid` is the background of all six layouts. |
 | `lib/platform/` | Compositor queues, config and state files, Lua generators, fixed shell templates, event matching. |
@@ -65,7 +68,7 @@ owner and its tab, so one change stays in one place.
 ### Import rule
 
 Each feature folder has its own QML qualifier: `Bars`, `OmarchyBar`, `Displays`,
-`Keys`, `PanelUi`, `Platform`, `Stations`, `WallpaperUi`, `WindowsUi` and `ColorUi`. Do not share
+`Keys`, `PanelUi`, `Platform`, `Stations`, `ThemeModesUi`, `WallpaperUi`, `WindowsUi` and `ColorUi`. Do not share
 one qualifier across folders. Quickshell's loader does not resolve that reliably, and
 offscreen harnesses do not detect the failure. Only `test/lint/compile-qml.py` does.
 
@@ -93,6 +96,8 @@ Service object. Only that owner writes its private state.
 | `ColorMatchController` | Per-monitor color settings, ICC profiles, live apply, busy state | `config.colorMatch`, `toggles/hypr/station-color.lua`, `color/*.icc` |
 | `WallpaperController` | Draft, staging, profiles, theme watch | `config.wallpaper`, private copies |
 | `OpenAppsController` | Read-only client feed for the bar | none |
+| `ThemeModesController` | Light and dark presets, schedule and power-source switching | `config.themeModes` |
+| `LaptopScreensaver` | Laptop overlay while an external display is in use, backlight dimming guard | `config.screensaver` |
 
 Service is deliberately not empty. Coordination between owners has to live
 somewhere, and one arbiter makes that coupling visible. Service keeps:

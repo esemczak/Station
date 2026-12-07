@@ -18,6 +18,7 @@ import "lib/keybindings" as Keys
 import "lib/panel" as PanelUi
 import "lib/platform" as Platform
 import "lib/stations" as Stations
+import "lib/thememodes" as ThemeModesUi
 import "lib/wallpaper" as WallpaperUi
 import "lib/windows" as WindowsUi
 import "lib/BarBridge.js" as BarBridge
@@ -83,6 +84,8 @@ Item {
   readonly property alias windowSettingsBusy: windowSettings.windowSettingsBusy
   readonly property var colorMatch: colorMatchController.snapshot
   readonly property alias wallpaper: wallpaperController
+  readonly property alias themeModes: themeModesController
+  readonly property var screensaver: laptopScreensaver.settings
   readonly property var openApps: openAppsController.rows
   readonly property var workspaceApps: openAppsController.outputRows
   // The map the preferences ask for. The Workspaces tab draws it before a
@@ -381,6 +384,27 @@ Item {
       panel.rememberedTab = Tabs.index("wallpaper")
       panel.panelWanted = true
     }
+  }
+  ThemeModesUi.ThemeModesController {
+    id: themeModesController
+    savedPreferences: root.config.themeModes
+    configLoaded: root.configLoaded
+    themes: wallpaperController.themes
+    themesLoading: wallpaperController.themesLoading
+    currentTheme: wallpaperController.themeName
+    currentBackground: wallpaperController.themePath
+    wallpaperBusy: wallpaperController.busy || wallpaperController.importBusy
+    loadThemes: function() { return wallpaperController.loadThemes() }
+    publishPreferences: function(value) {
+      root.config = Object.assign({}, root.config, { themeModes: value })
+    }
+    savePreferences: function() { store.saveConfig() }
+  }
+  Displays.LaptopScreensaver {
+    id: laptopScreensaver
+    preferences: root.config.screensaver
+    panelOpen: root.panelWanted
+    pluginDir: root.pluginDir
   }
   Stations.OpenAppsController {
     id: openAppsController
@@ -776,6 +800,22 @@ Item {
   function approveBinding(combo) { return keybindings.approveBinding(combo) }
   function setWindowSetting(key, value) { return windowSettings.setWindowSetting(key, value) }
   function setColorValue(name, key, value) { return colorMatchController.setValue(name, key, value) }
+  function setScreensaver(key, value) {
+    var current = laptopScreensaver.settings
+    if (key === "enabled") current = Object.assign({}, current, { enabled: value === true })
+    else if (key === "brightness") current = Object.assign({}, current, { brightness: Number(value) })
+    else return "invalid"
+    config = Object.assign({}, config, { screensaver: Object.assign({}, current) })
+    store.saveConfig()
+    return "ok"
+  }
+  function setThemeMode(mode) { return themeModesController.setMode(mode) }
+  function toggleThemeMode() { return themeModesController.toggleMode() }
+  function setThemeModeAutomatic(value) { return themeModesController.setAutomatic(value === true) }
+  function setThemeModeSource(value) { return themeModesController.setSource(value) }
+  function setThemeModeStart(mode, value) { return themeModesController.setStart(mode, value) }
+  function setThemeModeTheme(mode, name) { return themeModesController.setTheme(mode, name) }
+  function setThemeModeBackground(mode, path) { return themeModesController.setBackground(mode, path) }
   function acquireStockLeases() { return leases.acquireStockLeases() }
   function setPanelWanted(value) { return panel.setPanelWanted(value) }
   function setPanelScreenName(value) { return panel.setPanelScreenName(value) }
@@ -843,12 +883,21 @@ Item {
       return root.setDirectionValue(value)
     }
     function approveBinding(value: string): string { return root.approveBinding(value) }
+    function setThemeMode(value: string): string { return root.setThemeMode(value) }
+    function toggleThemeMode(): string { return root.toggleThemeMode() }
+    function followAutomaticTheme(): string { return root.setThemeModeAutomatic(true) }
+    function setScreensaver(enabled: bool): string { return root.setScreensaver("enabled", enabled) }
+    function setScreensaverBrightness(value: int): string { return root.setScreensaver("brightness", value) }
     function status(): string { return JSON.stringify({ state: root.state, generation: root.gen,
       version: root.manifest ? root.manifest.version : "", windows: root.config.windows,
       systemAuthorityVersion: root.persisted.systemAuthorityVersion || 0,
       station: root.currentStation, lanes: root.lanes, unmanaged: root.unmanaged,
       globalBarPosition: barSettings.globalBarPosition, lastGlobalBarPosition: barSettings.lastGlobalBarPosition,
       bars: root.config.bars, colorMatch: root.colorMatch,
+      themeModes: { preferences: themeModesController.preferences, status: themeModesController.status,
+        busy: themeModesController.busy, notice: themeModesController.notice },
+      screensaver: { preferences: laptopScreensaver.settings, target: laptopScreensaver.targetName,
+        showing: laptopScreensaver.showing },
       themeFollow: { name: wallpaper.themeName, path: wallpaper.themePath, revision: wallpaper.themeRevision,
         watching: wallpaper.themeWatching },
       workspaceMap: root.workspaceMap, migrationPending: root.workspaceData.pending !== null,

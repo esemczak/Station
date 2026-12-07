@@ -1,3 +1,14 @@
+# Unreleased — Theme modes and a laptop screensaver
+
+Saved settings stay as they are. Two settings are added, both off until you choose them.
+
+- Add the Theme Modes tab: a light and a dark preset, each a theme and background,
+  switched by hand, by schedule or by power source. IPC: `setThemeMode`,
+  `toggleThemeMode`, `followAutomaticTheme`.
+- Add a laptop screensaver to the Displays tab: a drifting clock, calendar and weather on
+  the laptop while you work on an external display, with the backlight dimmed and
+  restored exactly. IPC: `setScreensaver`, `setScreensaverBrightness`.
+
 # 4.5.4 — Omarchy's latest bar, and three fixes
 
 Saved settings stay as they are.

@@ -33,7 +33,7 @@ test('panel keeps the reference layout inside a fixed viewport', () => {
   assert.match(displays, /id: leftColumn/);
   assert.match(displays, /id: rightColumn/);
   assert.match(displays, /Displays\.DisplayLayout/);
-  assert.equal((displays.match(/PanelUi\.ControlSlider\s*\{/g) || []).length, 5);
+  assert.equal((displays.match(/PanelUi\.ControlSlider\s*\{/g) || []).length, 6);
   assert.match(displays, /text: "DRAG TO ARRANGE"/);
   assert.match(displays, /"Selected: " \+ displayTab\.selectedDisplay\.name/);
   assert.match(displays, /text: "RESOLUTION"/);

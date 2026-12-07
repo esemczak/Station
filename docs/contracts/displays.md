@@ -1,4 +1,4 @@
-<!-- summary: Modes, geometry, the marked block in monitors.lua, preview, evacuation, Keep and Revert, the internal Off flag, enabling outputs, screen recovery. -->
+<!-- summary: Modes, geometry, the marked block in monitors.lua, preview, evacuation, Keep and Revert, the internal Off flag, enabling outputs, screen recovery, laptop screensaver. -->
 <!-- code: lib/displays/** lib/platform/Transactions.js lib/platform/Hypr.js -->
 # Display edits
 
@@ -176,3 +176,31 @@ After Keep or Revert settles, Station compares enabled non-mirrored Hyprland out
 with Quickshell's screen list. A missing screen means the host lost its surfaces. If
 another active output remains visible, Station cycles the missing output once and
 restores its validated rule. It never cycles the only visible output.
+
+## Laptop screensaver
+
+`LaptopScreensaver` covers the laptop panel with a drifting clock, month calendar and
+weather while you work on an external display, and dims the laptop backlight. It replaces
+the screensaver of the separate `esemczak.monitor-layout` plugin.
+
+- The Displays tab shows a sixth row, Screensaver when external connected, only while an
+  internal output (`eDP-`, `LVDS-`, `DSI-`) is selected: an on/off switch and the dim
+  level, 0 to 100% of the hardware maximum. 0 is the lowest nonzero step. Both save at
+  once in `config.screensaver` (`enabled`, default off; `brightness`, default 0).
+- It applies only while an enabled laptop and an enabled external display are both
+  present. It appears after the pointer and keyboard focus have both been off the laptop
+  for 15 seconds, with Station's panel closed. The pointer position is read with
+  `hyprctl cursorpos -j` every 750 ms while a laptop and an external display are present.
+- Moving the pointer onto the laptop, a press, focusing the laptop or opening the panel
+  dismisses it. Disconnecting the external display stops it at once.
+- It is a top-layer overlay with no keyboard focus and no idle inhibitor. Omarchy's lock
+  and display sleep still run. It is not a lock screen.
+- Colors are the theme's popup background, text and accent.
+- `ScreensaverBrightness.sh` runs with fixed argv and a validated percentage. It saves
+  the exact backlight value, never brightens, takes new levels on stdin as `level:<n>`,
+  and restores on stdin EOF, on a signal or when its launcher dies. A lock in
+  `$XDG_RUNTIME_DIR` stops a second guard saving the dimmed value. External displays are
+  not touched. Without backlight control the overlay still shows.
+- Weather is `omarchy weather status` with Omarchy's own location, refreshed every
+  15 minutes while visible and when the location changes. It is hidden if unavailable.
+- IPC: `setScreensaver true|false`, `setScreensaverBrightness <0-100>`.

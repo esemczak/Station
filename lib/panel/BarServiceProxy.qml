@@ -37,6 +37,9 @@ QtObject {
   readonly property string rememberedDisplayName: snapshot ? snapshot.rememberedDisplayName : ""
   readonly property var displayWidgetEnabled: snapshot ? snapshot.displayWidgetEnabled : null
   readonly property var workspaceWidgetEnabled: snapshot ? snapshot.workspaceWidgetEnabled : null
+  readonly property var screensaver: snapshot && snapshot.screensaver ? snapshot.screensaver : ({ enabled: false, brightness: 0 })
+  readonly property var themeModes: snapshot && snapshot.themeModes ? snapshot.themeModes
+    : ({ preferences: null, status: "", busy: false, notice: "", noticeError: false })
   readonly property var manifest: ({ version: snapshot ? snapshot.pluginVersion : "" })
 
   readonly property var wallpaper: PanelUi.WallpaperProxy {
@@ -63,6 +66,13 @@ QtObject {
     snapshotRefreshRequested()
     return result
   }
+  function setScreensaver(key, value) { return call("setScreensaver", [key, value]) }
+  function setThemeMode(mode) { return call("setThemeMode", [mode]) }
+  function setThemeModeAutomatic(value) { return call("setThemeModeAutomatic", [value]) }
+  function setThemeModeSource(value) { return call("setThemeModeSource", [value]) }
+  function setThemeModeStart(mode, value) { return call("setThemeModeStart", [mode, value]) }
+  function setThemeModeTheme(mode, name) { return call("setThemeModeTheme", [mode, name]) }
+  function setThemeModeBackground(mode, path) { return call("setThemeModeBackground", [mode, path]) }
   function switchStation(value) { return call("switchStation", [value]) }
   function showWorkspace(value, output) { return call("showWorkspace", [value, output]) }
   function setSetting(name, value) { return call("setSetting", [name, value]) }

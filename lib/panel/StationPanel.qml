@@ -13,6 +13,7 @@ import "." as PanelUi
 import "../wallpaper" as WallpaperUi
 import "../windows" as WindowsUi
 import "../color" as ColorUi
+import "../thememodes" as ThemeModesUi
 
 Ui.Panel {
   id: root
@@ -133,6 +134,8 @@ Ui.Panel {
     function setDisplayTransform(name, value) { return root.service ? root.service.setDisplayTransform(name, value) : undefined }
     readonly property var state: root.service ? root.service.state : null
     function swapRole(name, roleIndex) { return root.service ? root.service.swapRole(name, roleIndex) : undefined }
+    readonly property var screensaver: root.service ? root.service.screensaver : null
+    function setScreensaver(key, value) { return root.service ? root.service.setScreensaver(key, value) : undefined }
   }
 
   QtObject {
@@ -184,6 +187,18 @@ Ui.Panel {
     function approveBinding(combo) { return root.service ? root.service.approveBinding(combo) : undefined }
     readonly property var bindStatuses: root.service ? root.service.bindStatuses : []
     function setBinding(id, combo) { return root.service ? root.service.setBinding(id, combo) : undefined }
+  }
+
+  QtObject {
+    id: themeModesTabPort
+    readonly property var themeModes: root.service ? root.service.themeModes : null
+    readonly property var wallpaper: root.service ? root.service.wallpaper : null
+    function setThemeMode(mode) { return root.service ? root.service.setThemeMode(mode) : undefined }
+    function setThemeModeAutomatic(value) { return root.service ? root.service.setThemeModeAutomatic(value) : undefined }
+    function setThemeModeSource(value) { return root.service ? root.service.setThemeModeSource(value) : undefined }
+    function setThemeModeStart(mode, value) { return root.service ? root.service.setThemeModeStart(mode, value) : undefined }
+    function setThemeModeTheme(mode, name) { return root.service ? root.service.setThemeModeTheme(mode, name) : undefined }
+    function setThemeModeBackground(mode, path) { return root.service ? root.service.setThemeModeBackground(mode, path) : undefined }
   }
 
   QtObject {
@@ -481,6 +496,7 @@ Ui.Panel {
             WallpaperUi.WallpaperTab { id: wallpaperTab; visible: root.selectedTab === Tabs.index("wallpaper"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; dismiss: function() { root.close() }; controller: root.service ? root.service.wallpaper : null }
             Keys.KeybindingsTab { active: root.opened && visible; visible: root.selectedTab === Tabs.index("keybindings"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? keybindingsTabPort : null }
             PanelUi.SettingsTab { visible: root.selectedTab === Tabs.index("settings"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? settingsTabPort : null; pluginVersion: root.pluginVersion }
+            ThemeModesUi.ThemeModesTab { visible: root.selectedTab === Tabs.index("thememodes"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? themeModesTabPort : null }
           }
         }
         PanelUi.PreviewStrip {

@@ -86,6 +86,11 @@ and refresh rate. Text size changes text across Omarchy.
 Layout changes open a 12-second **Keep / Revert** preview, so a wrong layout puts
 itself back.
 
+Select the laptop screen to turn on **Screensaver when external connected**: while you
+work on another display, the laptop shows a slowly drifting clock, calendar and weather,
+with its backlight dimmed to the level you choose. Point at the laptop to dismiss it.
+Omarchy's lock and display sleep still run.
+
 ---
 
 ## Station & Workspaces
@@ -196,6 +201,20 @@ original images and Omarchy's files are never changed.
 **Choose theme** and **Choose theme background** open a carousel over the layout. Browse
 with the arrow keys, press Enter to preview your choice, then Apply to switch the theme
 on that background. In Per monitor, a theme background goes on the selected monitor only.
+
+---
+
+## Theme Modes
+
+Keep a **Light** and a **Dark** preset, each a theme and one of its backgrounds. Switch
+by hand, or let Station switch **by schedule** (light and dark start times) or **by power
+source** (dark on battery). For keys:
+
+```bash
+omarchy-shell yakumy.station toggleThemeMode
+omarchy-shell yakumy.station setThemeMode light
+omarchy-shell yakumy.station followAutomaticTheme
+```
 
 ---
 

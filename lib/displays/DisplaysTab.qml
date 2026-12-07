@@ -3,6 +3,7 @@ import qs.Ui as Ui
 import qs.Commons
 import qs.Commons as Commons
 import "Model.js" as Model
+import "Screensaver.js" as Screensaver
 import "." as Displays
 import "../panel" as PanelUi
 
@@ -38,6 +39,16 @@ Column {
       })
   }
   readonly property var scaleOptions: [1, 1.25, 1.6, 2, 3, 4]
+  // The laptop screensaver row appears with the laptop panel selected.
+  readonly property bool laptopSelected: !!selectedDisplay && Screensaver.isInternal(selectedDisplay.name)
+  readonly property int rowCount: laptopSelected ? 6 : 5
+  readonly property var screensaver: Screensaver.settings(service ? service.screensaver : null)
+  property int screensaverLevel: screensaver.brightness
+  property bool screensaverDragging: false
+  // A new snapshot arrives with every unrelated change; only a saved new level, and
+  // never one during a drag, moves the slider.
+  onScreensaverChanged: if (!screensaverDragging && screensaverLevel !== screensaver.brightness)
+    screensaverLevel = screensaver.brightness
 
   function unavailableMessage(supported) {
     if (!selectedDisplay) return "Select a monitor."
@@ -203,7 +214,7 @@ Column {
 
           Item {
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / displayTab.rowCount
             ControlLabel {
               text: "BRIGHTNESS"
             }
@@ -238,7 +249,7 @@ Column {
 
           Item {
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / displayTab.rowCount
             ControlLabel {
               text: "TEXT SIZE (ALL DISPLAYS)"
             }
@@ -272,7 +283,7 @@ Column {
 
           Item {
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / displayTab.rowCount
             ControlLabel {
               text: "SCALE"
             }
@@ -311,7 +322,7 @@ Column {
 
           Item {
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / displayTab.rowCount
             ControlLabel {
               text: "RESOLUTION"
             }
@@ -359,7 +370,7 @@ Column {
 
           Item {
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / displayTab.rowCount
             ControlLabel {
               text: "REFRESH RATE"
             }
@@ -396,6 +407,65 @@ Column {
             }
             ControlMessage {
               text: displayTab.unavailableMessage(displayTab.refreshOptions.length > 1)
+            }
+            Ui.PanelSeparator { visible: displayTab.laptopSelected; anchors.bottom: parent.bottom; width: parent.width; foreground: displayTab.tokens.textPrimary }
+          }
+
+          Item {
+            objectName: "laptopScreensaverRow"
+            width: parent.width
+            height: controlFrame.height / displayTab.rowCount
+            visible: displayTab.laptopSelected
+            ControlLabel {
+              text: "SCREENSAVER WHEN EXTERNAL CONNECTED"
+              width: parent.width - screensaverValue.width - screensaverToggle.width - displayTab.gutter * 4
+            }
+            Text {
+              id: screensaverValue
+              anchors.right: screensaverToggle.left
+              anchors.rightMargin: displayTab.gutter
+              anchors.verticalCenter: screensaverToggle.verticalCenter
+              text: "DIM " + displayTab.screensaverLevel + "%"
+              color: displayTab.tokens.textDim
+              font.family: Style.font.family
+              font.pixelSize: Style.font.caption
+            }
+            PanelUi.ToggleSwitch {
+              id: screensaverToggle
+              objectName: "laptopScreensaverToggle"
+              anchors.right: parent.right
+              anchors.rightMargin: displayTab.gutter
+              anchors.top: parent.top
+              anchors.topMargin: displayTab.tokens.space1
+              sizeFactor: 0.7
+              checked: displayTab.screensaver.enabled
+              interactive: false
+              MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                enabled: !!displayTab.service
+                onClicked: displayTab.service.setScreensaver("enabled", !displayTab.screensaver.enabled)
+              }
+            }
+            PanelUi.ControlSlider {
+              objectName: "laptopScreensaverBrightness"
+              bar: displayTab.bar
+              minimum: 0
+              maximum: 100
+              integer: true
+              value: displayTab.screensaverLevel
+              enabled: !!displayTab.service && displayTab.screensaver.enabled
+              opacity: enabled ? 1 : displayTab.tokens.disabledOpacity
+              onMoved: function(value) { displayTab.screensaverDragging = true; displayTab.screensaverLevel = Math.round(value) }
+              onReleased: function(value) {
+                displayTab.screensaverDragging = false
+                displayTab.screensaverLevel = Math.round(value)
+                displayTab.service.setScreensaver("brightness", Math.round(value))
+              }
+            }
+            ControlMessage {
+              text: displayTab.screensaver.enabled ? "Laptop backlight while the screensaver shows. 0 is the lowest step."
+                : "Clock, calendar and weather on the laptop while you work on another display."
             }
           }
         }
