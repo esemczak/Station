@@ -80,6 +80,8 @@ Item {
       ? entry.background : BarModel.hostBackground(copy)
     copy.style = ["default", "pill"].indexOf(entry.style) !== -1 ? entry.style : "default"
     copy.contentSize = Number(entry.contentSize) > 0 ? Math.round(Number(entry.contentSize)) : 0
+    copy.margin = entry.margin !== null && entry.margin !== undefined && entry.margin !== ""
+      && isFinite(Number(entry.margin)) && Number(entry.margin) >= 0 ? Math.round(Number(entry.margin)) : -1
     copy.transparent = copy.background === "transparent"
     copy.maximumHeight = Number(stationBarMaximumHeights[screen ? screen.name : ""]) || 0
     return copy

@@ -95,6 +95,8 @@ Item {
   property int requestedHeight: 0
   property int requestedMaximumHeight: 0
   property int requestedContentSize: 0
+  // The saved space from the screen edge, or -1 for the automatic one.
+  property int requestedMargin: -1
   property real measuredMinimumLength: 1
   // Resolves through fontconfig at paint time (Style.font.family defaults
   // to "monospace"), so changing the system font (via `omarchy-font-set`)
@@ -881,11 +883,11 @@ Item {
     targetScreen.devicePixelRatio, panelModeFor(targetScreen), Style.bar.notchHeight)
   readonly property int barSize: Math.max(defaultBarSize, cutoutFloor, Math.min(maximumBarSize,
     requestedHeight > 0 ? requestedHeight : defaultBarSize))
-  // A bar with a visible surface (Pill, Solid or Blur) floats a safe distance from the
-  // monitor edge and its ends, and reserves that distance too. A Transparent default
-  // bar starts at the physical edge.
-  readonly property real edgeInset: barStyle === "pill" || backgroundMode !== "transparent"
-    ? Math.round(Style.space(8)) : 0
+  // A bar floats this far from the monitor edge and its ends, and reserves it too.
+  // Pill keeps a safe space. An Omarchy default bar keeps its saved margin, or the
+  // safe space when Solid or Blur and none when Transparent (BarModel.edgeInset).
+  readonly property real edgeInset: BarModel.edgeInset(barStyle, backgroundMode,
+    requestedMargin, Math.round(Style.space(8)))
   // Pill's islands keep the space at the ends themselves, inside the full length.
   readonly property real endInset: barStyle === "pill" ? 0 : edgeInset
   readonly property real contentOffset: position === "top" || position === "left" ? edgeInset : 0
@@ -999,6 +1001,9 @@ Item {
       ? Math.round(maximumHeight) : 0
     var contentSize = Number(config.contentSize)
     requestedContentSize = isFinite(contentSize) && contentSize > 0 ? Math.round(contentSize) : 0
+    var margin = Number(config.margin)
+    requestedMargin = config.margin !== null && config.margin !== undefined && config.margin !== ""
+      && isFinite(margin) && margin >= 0 ? Math.round(margin) : -1
     backgroundMode = ["solid", "transparent", "blur"].indexOf(config.background) !== -1
       ? config.background : (config.transparent === true ? "transparent" : "solid")
     barStyle = ["default", "pill"].indexOf(config.style) !== -1 ? config.style : "default"

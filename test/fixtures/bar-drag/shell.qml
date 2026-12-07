@@ -566,8 +566,11 @@ ShellRoot {
     })
 
     // Solid and Blur keep the Pill's space from the monitor's edge and ends. Nothing of a
-    // Transparent default bar is drawn, so it starts at the edge.
-    ;["solid", "blur", "transparent"].forEach(function(background) {
+    // Transparent default bar is drawn, so it starts at the edge. A saved margin wins.
+    ;[{ background: "solid", margin: -1, gap: 8 }, { background: "blur", margin: -1, gap: 8 },
+      { background: "transparent", margin: -1, gap: 0 }, { background: "solid", margin: 0, gap: 0 },
+      { background: "transparent", margin: 12, gap: 12 }].forEach(function(look) {
+      var background = look.background
       ;[100, 97].forEach(function(width) {
         var rows = []
         ;["top", "right", "bottom", "left"].forEach(function(edge) {
@@ -575,7 +578,7 @@ ShellRoot {
             root.layout(bar, { left: [{ id: "omarchy.menu" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.a" }] })
             bar.monitors = {}
             root.fullBar.instances.forEach(function(one) {
-              bar.monitors[one.targetScreenName] = { enabled: true, position: edge, style: "default", height: 40, contentSize: 0, width: width, background: background }
+              bar.monitors[one.targetScreenName] = { enabled: true, position: edge, style: "default", height: 40, contentSize: 0, width: width, background: background, margin: look.margin }
             })
           }, 400), [function() {
             root.fullBar.instances.forEach(function(one) {
@@ -583,7 +586,7 @@ ShellRoot {
               var content = tc.findChild(item, "barContent")
               var at = content.mapToItem(null, 0, 0)
               var gaps = { top: at.y, left: at.x, bottom: item.height - at.y - content.height, right: item.width - at.x - content.width }
-              var gap = background === "transparent" ? 0 : 8
+              var gap = look.gap
               var length = one.vertical ? item.height : item.width
               var end = Math.max(gap, (length - Math.round(length * width / 100)) / 2)
               root.same(gaps[edge], gap, edge + " edge")
@@ -596,7 +599,7 @@ ShellRoot {
             root.geometry(edge)
           }, 10])
         })
-        all = all.concat(scenario("a " + background + " default bar's space from its monitor, width " + width, rows))
+        all = all.concat(scenario("a " + background + " default bar's space from its monitor, margin " + look.margin + ", width " + width, rows))
       })
     })
 

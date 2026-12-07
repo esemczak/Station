@@ -45,7 +45,7 @@ test('bar tab is read-only for display geometry and exposes all requested contro
   assert.match(tab, /minimum: root\.selectedMinimumContentSize[\s\S]*?maximum: root\.selectedMaximumContentSize/);
   assert.match(tab, /setMonitorBarContentSize\(root\.selectedDisplay\.name, Math\.round\(value\)\)/);
   assert.match(tab, /"Maximum " \+ root\.selectedMaximumContentSize \+ " px — content needs more bar space\."/);
-  assert.equal((tab.match(/height: controlFrame\.height \/ 6/g) || []).length, 6);
+  assert.equal((tab.match(/height: controlFrame\.height \/ 7/g) || []).length, 7);
   assert.match(tab, /text: "WIDTH"/);
   assert.match(tab, /minimum: 1[\s\S]*?maximum: 100/);
   assert.match(tab, /setMonitorBarWidth\(root\.selectedDisplay\.name, Math\.round\(value\)\)/);
@@ -96,7 +96,7 @@ test('bar tab is read-only for display geometry and exposes all requested contro
   assert.match(monitorBar, /barStyle === "pill"/);
   assert.match(monitorBar, /radius: Math\.min\(width, height\) \/ 2/);
   assert.match(monitorBar, /panelThickness: barSize \+ edgeInset/);
-  assert.match(monitorBar, /edgeInset: barStyle === "pill" \|\| backgroundMode !== "transparent"\s+\? Math\.round\(Style\.space\(8\)\) : 0/);
+  assert.match(monitorBar, /edgeInset: BarModel\.edgeInset\(barStyle, backgroundMode,\s+requestedMargin, Math\.round\(Style\.space\(8\)\)\)/);
   assert.doesNotMatch(monitorBar, /edgeCenterOffset|insetPresentation/);
   assert.match(monitorBar, /exclusionMode: root\.barHidden \? ExclusionMode\.Ignore : ExclusionMode\.Normal\s+exclusiveZone: surfaceThickness/);
   assert.match(monitorBar, /function thicknessFor\(screen\) \{\s+return root\.panelThickness/);
@@ -237,7 +237,7 @@ test('a monitor without a Station row shows the host bar background', () => {
   const context = { config: { bars: {} }, shell: { barConfig: { bar: { position: 'left', background: 'none' } } } };
   const monitorBar = qmlFunction(service, 'monitorBar', context);
   assert.deepEqual(JSON.parse(JSON.stringify(monitorBar('DP-1'))), {
-    enabled: true, position: 'left', width: 100, height: 0, background: 'transparent', style: 'default', contentSize: 0,
+    enabled: true, position: 'left', width: 100, height: 0, background: 'transparent', style: 'default', contentSize: 0, margin: -1,
   });
   // A saved row is an explicit edit and wins over the host.
   context.config.bars['DP-1'] = { enabled: true, position: 'top', background: 'solid' };
@@ -295,4 +295,28 @@ test('the full bar answers Omarchy panel hotkeys from the focused monitor', () =
   assert.equal(panelWidgetIdAt('right', '2'), 'right:2:b');
   context.instances = [];
   assert.equal(panelWidgetIdAt('right', '1'), '');
+});
+
+test('an Omarchy default bar keeps its saved margin and Pill keeps its safe space', () => {
+  const BarModel = require('../../lib/bars/omarchy/BarModel.js');
+  // No saved margin: Solid and Blur keep the safe space, Transparent starts at the edge.
+  assert.equal(BarModel.edgeInset('default', 'solid', -1, 8), 8);
+  assert.equal(BarModel.edgeInset('default', 'blur', undefined, 8), 8);
+  assert.equal(BarModel.edgeInset('default', 'transparent', -1, 8), 0);
+  // A saved margin wins in every background, 0 included, and is capped.
+  assert.equal(BarModel.edgeInset('default', 'solid', 0, 8), 0);
+  assert.equal(BarModel.edgeInset('default', 'transparent', 6, 8), 6);
+  assert.equal(BarModel.edgeInset('default', 'blur', 99, 8), BarModel.maximumMargin);
+  assert.equal(BarModel.edgeInset('default', 'solid', null, 8), 8);
+  assert.equal(BarModel.edgeInset('default', 'solid', '', 8), 8);
+  // Pill's safe space is what the window-gap rules expect.
+  assert.equal(BarModel.edgeInset('pill', 'solid', 0, 8), 8);
+  assert.equal(BarModel.edgeInset('pill', 'transparent', 20, 8), 8);
+  const bar = read('Bar.qml');
+  assert.match(bar, /copy\.margin = entry\.margin/);
+  const tab = read('lib/bars/BarTab.qml');
+  assert.match(tab, /text: "MARGIN"/);
+  assert.ok(tab.indexOf('id: styleRow') < tab.indexOf('id: marginRow'));
+  assert.match(tab, /setMonitorBarMargin\(root\.selectedDisplay\.name, Math\.round\(value\)\)/);
+  assert.match(tab, /selectedMarginEditable: root\.selectedDisplay !== null\s+&& root\.selectedBar\.style !== "pill"/);
 });

@@ -4,6 +4,7 @@ import qs.Ui as Ui
 import qs.Commons
 import qs.Commons as Commons
 import "." as Bars
+import "omarchy/BarModel.js" as BarModel
 
 Column {
   id: root
@@ -15,7 +16,7 @@ Column {
   property bool narrow: false
   readonly property var selectedBar: selectedDisplay && service
     ? service.monitorBar(selectedDisplay.name)
-    : ({ enabled: true, position: "top", width: 100, height: 0, background: "solid", style: "default", contentSize: 0 })
+    : ({ enabled: true, position: "top", width: 100, height: 0, background: "solid", style: "default", contentSize: 0, margin: -1 })
   readonly property int selectedMinimumWidth: selectedDisplay && service
     ? service.monitorBarMinimum(selectedDisplay.name) : 1
   readonly property int selectedMinimumHeight: selectedBar.position === "left" || selectedBar.position === "right"
@@ -33,6 +34,11 @@ Column {
     : selectedMinimumContentSize
   readonly property int selectedContentSize: Math.max(selectedMinimumContentSize,
     Math.min(selectedMaximumContentSize, selectedRequestedContentSize))
+  // Only the Omarchy default style takes a margin. Pill keeps its own safe space.
+  readonly property bool selectedMarginEditable: root.selectedDisplay !== null
+    && root.selectedBar.style !== "pill"
+  readonly property int selectedMargin: BarModel.edgeInset(selectedBar.style, selectedBar.background,
+    selectedBar.margin, Math.round(Style.space(8)))
   readonly property real pad: tokens.regionPadH
   spacing: 0
 
@@ -152,7 +158,7 @@ Column {
           Item {
             id: positionRow
             width: parent.width
-            height: controlFrame.height / 6
+            height: controlFrame.height / 7
             InlineTitle { text: "POSITION" }
             FieldSlot {
               PanelUi.ControlDropdown {
@@ -189,7 +195,7 @@ Column {
           Item {
             id: contentSizeRow
             width: parent.width
-            height: controlFrame.height / 6
+            height: controlFrame.height / 7
             PanelUi.ControlLabel { text: "CONTENT SIZE" }
             Caption {
               anchors.right: parent.right
@@ -232,7 +238,7 @@ Column {
           Item {
             id: heightRow
             width: parent.width
-            height: controlFrame.height / 6
+            height: controlFrame.height / 7
             PanelUi.ControlLabel { text: "HEIGHT" }
             Caption {
               anchors.right: parent.right
@@ -264,7 +270,7 @@ Column {
           Item {
             id: widthRow
             width: parent.width
-            height: controlFrame.height / 6
+            height: controlFrame.height / 7
             PanelUi.ControlLabel { text: "WIDTH" }
             Caption {
               anchors.right: parent.right
@@ -307,7 +313,7 @@ Column {
           Item {
             id: backgroundRow
             width: parent.width
-            height: controlFrame.height / 6
+            height: controlFrame.height / 7
             InlineTitle { text: "BACKGROUND" }
             FieldSlot {
               PanelUi.ControlDropdown {
@@ -343,7 +349,7 @@ Column {
           Item {
             id: styleRow
             width: parent.width
-            height: controlFrame.height / 6
+            height: controlFrame.height / 7
             InlineTitle { text: "STYLE" }
             FieldSlot {
               PanelUi.ControlDropdown {
@@ -367,6 +373,40 @@ Column {
               target: styleDropdown
               property: "value"
               value: root.selectedBar.style
+            }
+            Ui.PanelSeparator {
+              anchors.bottom: parent.bottom
+              width: parent.width
+              foreground: Commons.Color.popups.text
+            }
+          }
+
+          // The Omarchy default bar's space from the screen edge and the ends of its span.
+          Item {
+            id: marginRow
+            width: parent.width
+            height: controlFrame.height / 7
+            PanelUi.ControlLabel { text: "MARGIN" }
+            Caption {
+              anchors.right: parent.right
+              anchors.rightMargin: root.tokens.space2
+              anchors.top: parent.top
+              anchors.topMargin: root.tokens.space2
+              text: root.selectedMargin + " px"
+            }
+            PanelUi.ControlSlider {
+              objectName: "barMarginSlider"
+              bar: root.bar
+              minimum: 0
+              maximum: BarModel.maximumMargin
+              integer: true
+              value: root.selectedMargin
+              enabled: root.selectedMarginEditable
+              opacity: enabled ? 1 : root.tokens.disabledOpacity
+              onReleased: function(value) {
+                if (root.service && root.selectedDisplay)
+                  root.service.setMonitorBarMargin(root.selectedDisplay.name, Math.round(value))
+              }
             }
           }
         }

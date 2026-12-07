@@ -157,6 +157,7 @@ Ui.Panel {
     function monitorBarMinimum(name) { return root.service ? root.service.monitorBarMinimum(name) : undefined }
     function setMonitorBarBackground(name, background) { return root.service ? root.service.setMonitorBarBackground(name, background) : undefined }
     function setMonitorBarContentSize(name, contentSize) { return root.service ? root.service.setMonitorBarContentSize(name, contentSize) : undefined }
+    function setMonitorBarMargin(name, margin) { return root.service ? root.service.setMonitorBarMargin(name, margin) : undefined }
     function setMonitorBarEnabled(name, enabled) { return root.service ? root.service.setMonitorBarEnabled(name, enabled) : undefined }
     function setMonitorBarHeight(name, height) { return root.service ? root.service.setMonitorBarHeight(name, height) : undefined }
     function setMonitorBarPosition(name, position) { return root.service ? root.service.setMonitorBarPosition(name, position) : undefined }

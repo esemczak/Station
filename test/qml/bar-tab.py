@@ -47,6 +47,7 @@ ShellRoot {
     function setMonitorBarBackground() { return "ok" }
     function setMonitorBarStyle() { return "ok" }
     function setMonitorBarContentSize() { return "ok" }
+    function setMonitorBarMargin() { return "ok" }
   }
   Item {
     id: panel

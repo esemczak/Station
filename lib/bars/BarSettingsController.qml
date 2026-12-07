@@ -132,12 +132,17 @@ Item {
     var style = row && ["default", "pill"].indexOf(row.style) !== -1 ? row.style : "default"
     var contentSize = row && isFinite(Number(row.contentSize))
       ? Math.max(0, Math.min(1000, Math.round(Number(row.contentSize)))) : 0
+    // -1 is no saved margin: the bar keeps its automatic edge space.
+    var margin = row && row.margin !== null && row.margin !== undefined && row.margin !== ""
+      && isFinite(Number(row.margin))
+      ? Math.max(-1, Math.min(BarModel.maximumMargin, Math.round(Number(row.margin)))) : -1
     return row && typeof row === "object"
       ? { enabled: row.enabled !== false,
           position: ["top", "bottom", "left", "right"].indexOf(row.position) !== -1 ? row.position : fallback,
-          width: width, height: height, background: background, style: style, contentSize: contentSize }
+          width: width, height: height, background: background, style: style, contentSize: contentSize,
+          margin: margin }
       : { enabled: true, position: fallback, width: 100, height: 0,
-          background: BarModel.hostBackground(shellBar), style: "default", contentSize: 0 }
+          background: BarModel.hostBackground(shellBar), style: "default", contentSize: 0, margin: -1 }
   }
 
   function monitorBarMaximumHeight(name) {
@@ -240,7 +245,8 @@ Item {
         var next = changes[name]
         scoped.bar.monitors[name] = {
           enabled: next.enabled, position: next.position, width: next.width, height: next.height,
-          background: next.background, style: next.style, contentSize: next.contentSize
+          background: next.background, style: next.style, contentSize: next.contentSize,
+          margin: next.margin
         }
       })
       if (scoped.bar.layout && typeof scoped.bar.layout === "object") {
@@ -263,7 +269,8 @@ Item {
     var pending = Object.assign({}, pendingMonitorBars)
     pending[name] = {
       enabled: next.enabled, position: next.position, width: next.width, height: next.height,
-      background: next.background, style: next.style, contentSize: next.contentSize
+      background: next.background, style: next.style, contentSize: next.contentSize,
+      margin: next.margin
     }
     pendingMonitorBars = pending
   }
@@ -426,6 +433,18 @@ Item {
     if (!isFinite(number) || number < minimum || number > monitorBarMaximumContent(name)) return "invalid"
     var next = monitorBar(name)
     next.contentSize = Math.round(number)
+    return commitMonitorBar(name, next, false)
+  }
+
+  // The Omarchy default bar's space from the screen edge, in whole pixels. Pill keeps
+  // its own safe space, so the margin is refused while the bar is Pill.
+  function setMonitorBarMargin(name, margin) {
+    if (!validConnector(name) || !displays.some(function(display) { return display.name === name })) return "invalid"
+    var number = Number(margin)
+    if (margin === null || margin === "" || !isFinite(number) || number < 0 || number > BarModel.maximumMargin) return "invalid"
+    var next = monitorBar(name)
+    if (next.style === "pill") return "invalid"
+    next.margin = Math.round(number)
     return commitMonitorBar(name, next, false)
   }
 }

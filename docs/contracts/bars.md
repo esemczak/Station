@@ -73,6 +73,7 @@ reach its own service through [its own bridge](../widget-services.md).
 | Enabled | The switch moves at once, and `BarLayout` applies the change after the throw, because building a bar blocks the shell's thread. While the panel is open the host write is deferred like every other bar control, because it would rebuild all widgets and the panel with them. Closing the panel in that gap still applies it. A refused change moves the switch back. Refusing the last enabled bar also shows a red message: "At least one bar must stay on. Turn on another bar first." A successful on/off edit clears it. |
 | Background | Solid, Transparent or Blur. See [below](#bar-background-blur). A monitor with no saved row shows the host bar's `bar.background`: `none` (or the older `transparent: true`) is Transparent, `glassy` is Blur, and `opaque` (or the older `transparent: false`) is Solid. As in Omarchy 4.6, no value is Transparent. Installing Station must not change how the bar looks, except for the [space Solid and Blur keep from the monitor](#bar-background-blur). |
 | Style | Omarchy default, or Pill with separate left, center and right islands. |
+| Margin | An Omarchy default bar's space from the monitor edge and the ends of its span, 0 to 32 px, saved per monitor as `margin`. A row without one (`-1`) keeps the automatic space [below](#geometry-dragging-and-zoom). The slider is disabled for Pill, and the service refuses it, because Pill's space is what the window-gap rules expect. |
 
 ## Bar background blur
 
@@ -92,8 +93,10 @@ file or to `state.json`.
 
 - A bar with a visible surface (Pill in every background, and Omarchy default in Solid or
   Blur) keeps a safe space of `Style.space(8)` from the monitor edge and from the ends of
-  its span, at any width. A Transparent default bar begins at the physical edge. The bar
-  reserves the configured thickness plus that space. Window gaps never move the bar.
+  its span, at any width. A Transparent default bar begins at the physical edge. A saved
+  Margin replaces that space for an Omarchy default bar in every background, so 0 puts it
+  flush, as Omarchy's own bar is. The bar reserves the configured thickness plus that
+  space. Window gaps never move the bar.
 - A side change reflows in place, so an open panel survives. While the panel is open,
   `config.bars` is authoritative and the shell config write waits for close.
 - The panel follows the current bar edge and configured thickness. The host positions

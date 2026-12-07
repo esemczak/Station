@@ -52,7 +52,7 @@ PanelUi.MonitorCanvas {
         ? canvas.service.displayEnabled(modelData.name) : modelData.enabled
       readonly property var barSetting: canvas.service
         ? canvas.service.monitorBar(modelData.name)
-        : ({ enabled: true, position: "top", width: 100, height: 0, background: "solid", style: "default", contentSize: 0 })
+        : ({ enabled: true, position: "top", width: 100, height: 0, background: "solid", style: "default", contentSize: 0, margin: -1 })
       readonly property bool barEnabled: canvas.pendingBarName === modelData.name
         ? canvas.pendingBarEnabled : barSetting.enabled === true
       readonly property int minimumBarWidth: canvas.service

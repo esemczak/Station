@@ -14,11 +14,17 @@ test('bar preferences migrate and reject unknown positions', () => {
   assert.deepEqual(Store.loadConfig({ bars: {
     'DP-1': { enabled: false, position: 'right', width: 54.6, height: 120.4, background: 'blur', style: 'pill', contentSize: 18.4 },
     'DP-2': { enabled: true, position: 'diagonal', width: 1000, height: 5000, background: 'bad', style: 'unknown', contentSize: 5000 },
+    'DP-3': { style: 'default', margin: 40.6 },
+    'DP-4': { style: 'default', margin: 5.4 },
+    'DP-5': { style: 'default', margin: 'wide' },
     broken: 'bad',
   }}).bars, {
-    'DP-1': { enabled: false, position: 'right', width: 55, height: 120, background: 'blur', style: 'pill', contentSize: 18 },
-    'DP-2': { enabled: true, position: 'top', width: 100, height: 1000, background: 'solid', style: 'default', contentSize: 1000 },
-    broken: { enabled: true, position: 'top', width: 100, height: 0, background: 'solid', style: 'default', contentSize: 0 },
+    'DP-1': { enabled: false, position: 'right', width: 55, height: 120, background: 'blur', style: 'pill', contentSize: 18, margin: -1 },
+    'DP-2': { enabled: true, position: 'top', width: 100, height: 1000, background: 'solid', style: 'default', contentSize: 1000, margin: -1 },
+    'DP-3': { enabled: true, position: 'top', width: 100, height: 0, background: 'solid', style: 'default', contentSize: 0, margin: 32 },
+    'DP-4': { enabled: true, position: 'top', width: 100, height: 0, background: 'solid', style: 'default', contentSize: 0, margin: 5 },
+    'DP-5': { enabled: true, position: 'top', width: 100, height: 0, background: 'solid', style: 'default', contentSize: 0, margin: -1 },
+    broken: { enabled: true, position: 'top', width: 100, height: 0, background: 'solid', style: 'default', contentSize: 0, margin: -1 },
   });
 });
 
@@ -120,7 +126,7 @@ test('an active full bar defers its shell.json mirror while the panel is open', 
   assert.equal(setPosition('DP-1', 'right'), 'ok');
   assert.equal(context.config.bars['DP-1'].position, 'right');
   assert.deepEqual(pending, [[
-    'DP-1', { enabled: true, position: 'right', width: 100, height: 0, background: 'solid', style: 'default', contentSize: 0 },
+    'DP-1', { enabled: true, position: 'right', width: 100, height: 0, background: 'solid', style: 'default', contentSize: 0, margin: -1 },
   ]]);
 });
 
@@ -225,7 +231,7 @@ test('bar width persists the request while runtime measurements provide a safe m
   assert.equal(setWidth('DP-1', 48), 'ok');
   assert.equal(context.config.bars['DP-1'].width, 48);
   assert.deepEqual(pending, [
-    'DP-1', { enabled: true, position: 'top', width: 48, height: 0, background: 'solid', style: 'default', contentSize: 0 },
+    'DP-1', { enabled: true, position: 'top', width: 48, height: 0, background: 'solid', style: 'default', contentSize: 0, margin: -1 },
   ]);
   assert.equal(context.rememberedTab, require('../../lib/panel/Tabs.js').index('bar'));
   assert.ok(context.panelTransferUntil > Date.now());
@@ -283,7 +289,7 @@ test('bar height is per monitor and capped at five percent of the shorter native
   assert.equal(setHeight('DP-1', 60), 'ok');
   assert.equal(context.config.bars['DP-1'].height, 60);
   assert.deepEqual(pending, [
-    'DP-1', { enabled: true, position: 'top', width: 100, height: 60, background: 'solid', style: 'default', contentSize: 0 },
+    'DP-1', { enabled: true, position: 'top', width: 100, height: 60, background: 'solid', style: 'default', contentSize: 0, margin: -1 },
   ]);
   assert.equal(setHeight('DP-1', 61), 'invalid');
 });
@@ -313,7 +319,7 @@ test('bar background persists per monitor and synchronizes compositor blur', () 
   assert.equal(context.config.bars['DP-1'].background, 'blur');
   assert.equal(blurSyncs, 1);
   assert.deepEqual(pending, ['DP-1', {
-    enabled: true, position: 'top', width: 100, height: 0, background: 'blur', style: 'default', contentSize: 0,
+    enabled: true, position: 'top', width: 100, height: 0, background: 'blur', style: 'default', contentSize: 0, margin: -1,
   }]);
   assert.equal(setBackground('DP-1', 'glass'), 'invalid');
 });
@@ -340,7 +346,7 @@ test('bar style persists per monitor and defers the active host mirror', () => {
   assert.equal(setStyle('DP-1', 'pill'), 'ok');
   assert.equal(context.config.bars['DP-1'].style, 'pill');
   assert.deepEqual(pending, ['DP-1', {
-    enabled: true, position: 'top', width: 100, height: 0, background: 'solid', style: 'pill', contentSize: 0,
+    enabled: true, position: 'top', width: 100, height: 0, background: 'solid', style: 'pill', contentSize: 0, margin: -1,
   }]);
   assert.equal(setStyle('DP-1', 'floating'), 'invalid');
 });
@@ -351,7 +357,7 @@ test('bar content size starts at the Omarchy body size and cannot exceed live ge
     displayDraft: [{ name: 'DP-1', width: 1920, height: 1200 }],
     config: { bars: { 'DP-1': {
       enabled: true, position: 'top', width: 100, height: 40, background: 'solid',
-      style: 'default', contentSize: 0,
+      style: 'default', contentSize: 0, margin: -1,
     } } },
     Style: { font: { body: 12 }, bar: { sizeHorizontal: 26, sizeVertical: 26 } },
     validConnector: value => value === 'DP-1',
@@ -374,7 +380,7 @@ test('bar content size starts at the Omarchy body size and cannot exceed live ge
   assert.equal(context.config.bars['DP-1'].contentSize, 24);
   assert.deepEqual(pending, ['DP-1', {
     enabled: true, position: 'top', width: 100, height: 40, background: 'solid',
-    style: 'default', contentSize: 24,
+    style: 'default', contentSize: 24, margin: -1,
   }]);
   assert.equal(setContentSize('DP-1', 11), 'invalid');
   assert.equal(setContentSize('DP-1', 33), 'invalid');
@@ -449,4 +455,40 @@ test('drag completion targets its source monitor even when focus is elsewhere', 
   assert.deepEqual(calls, [['setMonitorBarPosition', ['HDMI-A-1', 'right']],
     ['setMonitorBarPosition', ['eDP-1', 'right']]]);
   assert.match(read('Bar.qml'), /root.requestMonitorPosition\(monitorBar, position\)/);
+});
+
+test('the Omarchy default bar margin persists per monitor and Pill refuses it', () => {
+  let pending = null;
+  const context = {
+    displayDraft: [{ name: 'DP-1' }, { name: 'DP-2' }],
+    config: { bars: {
+      'DP-1': { enabled: true, position: 'top', width: 100, height: 0, background: 'solid', style: 'default' },
+      'DP-2': { enabled: true, position: 'top', width: 100, height: 0, background: 'solid', style: 'pill' },
+    } },
+    validConnector: value => /^DP-[12]$/.test(value),
+    shell: { mutateShellConfig() {} },
+    panelWanted: true,
+    rememberedTab: 0,
+    panelTransferUntil: 0,
+    saveConfig() {},
+    activeStationBar() { return true; },
+    deferMonitorBarPublish(name, row) { pending = [name, { ...row }]; },
+  };
+  context.monitorBar = qmlFunction(service, 'monitorBar', context);
+  const setMargin = qmlFunction(service, 'setMonitorBarMargin', context);
+
+  assert.equal(context.monitorBar('DP-1').margin, -1);
+  assert.equal(setMargin('DP-1', 0), 'ok');
+  assert.equal(context.config.bars['DP-1'].margin, 0);
+  assert.deepEqual(pending, ['DP-1', {
+    enabled: true, position: 'top', width: 100, height: 0, background: 'solid',
+    style: 'default', contentSize: 0, margin: 0,
+  }]);
+  assert.equal(setMargin('DP-1', 12.4), 'ok');
+  assert.equal(context.config.bars['DP-1'].margin, 12);
+  assert.equal(setMargin('DP-1', -1), 'invalid');
+  assert.equal(setMargin('DP-1', 33), 'invalid');
+  assert.equal(setMargin('DP-1', ''), 'invalid');
+  assert.equal(setMargin('DP-2', 4), 'invalid');
+  assert.equal(context.config.bars['DP-2'].margin, undefined);
 });

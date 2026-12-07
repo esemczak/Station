@@ -19,7 +19,8 @@ Wallpaper card keeps its monitor's exact shape, so it previews the desktop's cro
 **Bar edge geometry:** A bar with a visible surface (Pill in every background, and Omarchy
 default in Solid or Blur) floats `Style.space(8)` from the monitor edge and from the ends
 of its span, so it never touches the monitor. A Transparent Omarchy default bar is
-edge-aligned. The surface reserves that space with the bar thickness, and Pill's islands
+edge-aligned. An Omarchy default bar's saved Margin (0 to 32 px) replaces that space in
+every background. The surface reserves that space with the bar thickness, and Pill's islands
 keep their internal padding. Window gaps do not move the bar.
 
 ## Layout monitor rectangles

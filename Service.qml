@@ -785,6 +785,7 @@ Item {
   function setMonitorBarBackground(name, background) { return barSettings.setMonitorBarBackground(name, background) }
   function setMonitorBarStyle(name, style) { return barSettings.setMonitorBarStyle(name, style) }
   function setMonitorBarContentSize(name, contentSize) { return barSettings.setMonitorBarContentSize(name, contentSize) }
+  function setMonitorBarMargin(name, margin) { return barSettings.setMonitorBarMargin(name, margin) }
   function setDisplayTransform(name, value) { return displayController.setDisplayTransform(name, value) }
   function applyDisplaySetting(name, key, value) { return displayController.applyDisplaySetting(name, key, value) }
   function setDisplayEnabled(name, enabled) { return displayController.setDisplayEnabled(name, enabled) }

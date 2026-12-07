@@ -1,6 +1,7 @@
 # Unreleased — Theme modes and a laptop screensaver
 
-Saved settings stay as they are. Two settings are added, both off until you choose them.
+Saved settings stay as they are. Three settings are added, and none changes anything until
+you choose it.
 
 - Add the Theme Modes tab: a light and a dark preset, each a theme and background,
   switched by hand, by schedule or by power source. IPC: `setThemeMode`,
@@ -8,6 +9,9 @@ Saved settings stay as they are. Two settings are added, both off until you choo
 - Add a laptop screensaver to the Displays tab: a drifting clock, calendar and weather on
   the laptop while you work on an external display, with the backlight dimmed and
   restored exactly. IPC: `setScreensaver`, `setScreensaverBrightness`.
+- Add a Margin slider to the Bar tab: an Omarchy default bar's space from the screen edge,
+  from 0 (flush, as Omarchy's own bar) to 32 px, per monitor. Until you move it the bar
+  keeps its present space. Pill keeps its own.
 
 # 4.5.4 — Omarchy's latest bar, and three fixes
 
