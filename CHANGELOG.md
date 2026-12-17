@@ -16,6 +16,8 @@ you choose it. Workspace assignments are also saved by display.
   or reconnect. The Repetitive counts and Non-repetitive lists were saved by connector,
   so a swap could reset every monitor to the default split. They are now saved by
   display. If your assignment was already reset, set it once more.
+- Keep each bar's workspace numbers and app icons on that bar while monitors reconnect.
+  From @teo-casares's #44 in the original project.
 
 # 4.7.2 — Send windows out of the scratchpad again
 
