@@ -311,7 +311,8 @@ test('follow focus and station synchronization belong to Station mode only', () 
 
 test('the Workspaces draft applies in one call; map changes are idle-only and start the journaled migration', () => {
   let reconciled = 0, saves = 0;
-  const c = { Grid: G, Store, state: 'idle', workspaceData: { pending: null }, removalGrace: { running: false },
+  const c = { Grid: G, Model, Store, state: 'idle', monitors: [{ name: 'A' }, { name: 'B' }], lanes: { A: 1, B: 2 },
+    displayController: { validConnector: () => true }, workspaceData: { pending: null }, removalGrace: { running: false },
     config: Store.loadConfig({}), workspaceMap: { outputs: ['A', 'B'] },
     store: { saveConfig() { saves++; } }, workspace: { reconcile() { reconciled++; } } };
   c.targetMapping = () => G.mapping([{ name: 'A' }, { name: 'B' }], { A: 1, B: 2 }, {},

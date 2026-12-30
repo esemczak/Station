@@ -442,7 +442,9 @@ Item {
     lanes = assigned.lanes
     unmanaged = assigned.unmanaged
     var observed = state !== "previewing" && state !== "applyingLayout" ? Model.observedOptions(connected) : null
-    config = Object.assign({}, config, observed || {}, { lanes: assigned.preferences })
+    var layout = Grid.layoutFor(connected, assigned.identities, config.workspaceLayout, config.workspaceDisplays)
+    config = Object.assign({}, config, observed || {}, { lanes: assigned.preferences, workspaceLayout: layout,
+      workspaceDisplays: Grid.rememberLayout(connected, assigned.identities, lanes, layout, config.workspaceDisplays) })
     store.saveConfig()
     if (state !== "previewing" && state !== "applyingLayout") {
       observedMonitorSignature = monitorSignature()
@@ -582,9 +584,14 @@ Item {
       }
       if (value.showOpenApps !== undefined) next.showOpenApps = !!value.showOpenApps
     }
-    var mapChanges = next.workspaceMode !== config.workspaceMode
-      || JSON.stringify(next.workspaceLayout) !== JSON.stringify(config.workspaceLayout)
+    var layoutChanges = JSON.stringify(next.workspaceLayout) !== JSON.stringify(config.workspaceLayout)
+    var mapChanges = next.workspaceMode !== config.workspaceMode || layoutChanges
     if (mapChanges && (state !== "idle" || workspaceData.pending || removalGrace.running)) return "busy"
+    if (layoutChanges) {
+      var connected = monitors.filter(function(m) { return displayController.validConnector(m.name) })
+      next.workspaceDisplays = Grid.rememberLayout(connected, Model.identities(connected), lanes,
+        next.workspaceLayout, config.workspaceDisplays)
+    }
     config = next
     store.saveConfig()
     if (!Grid.equal(workspaceMap, targetMapping())) workspace.reconcile()

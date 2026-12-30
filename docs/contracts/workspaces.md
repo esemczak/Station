@@ -67,8 +67,6 @@ while they hold a window or are shown; with two outputs the first shows the odd 
 no saved count of its own. This is a behavior change: that starting count used to be
 five, and a connector with a saved count still keeps it.
 
-Repetitive counts belong to each connector, so every monitor keeps its own.
-
 Non-repetitive `owned[i]` lists the numbers output i owns. The lists hold 1 to 10 numbers
 each and together exactly 1 to their total, at most 20; numbers past the total belong to
 the last output. The saved lists apply only when they cover exactly the outputs present
@@ -113,6 +111,19 @@ workspaces; Repetitive outputs keep what they show.
 Only Station mode switches every output together. In the other modes follow focus is off,
 a moved window does not switch the other outputs, and Move across steps the window's own
 number at an outer edge.
+
+## Assignments follow the display
+
+Repetitive counts and Non-repetitive lists belong to each display, not to its connector,
+because displays trade connectors on a reboot or reconnect. `config.workspaceDisplays`
+holds both by display identity (`Model.identities`, as for lanes).
+`config.workspaceLayout` is the same assignment by connector, for the connectors as they
+are now: `updateAssignments` rebuilds it with `Grid.layoutFor`, and the tab and the map
+read it. `Grid.rememberLayout` saves an applied layout for the active displays. It saves
+Non-repetitive lists only when they fit together. A display with nothing saved keeps
+what its connector says, which is how a layout saved before `workspaceDisplays` carries
+over, unless that list belongs to another known display. A display without a serial has
+its connector in its identity, so its assignment still belongs to that connector.
 
 ## Which stations exist
 

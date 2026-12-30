@@ -1,7 +1,7 @@
 # Unreleased — Theme modes and a laptop screensaver
 
 Saved settings stay as they are. Three settings are added, and none changes anything until
-you choose it.
+you choose it. Workspace assignments are also saved by display.
 
 - Add the Theme Modes tab: a light and a dark preset, each a theme and background,
   switched by hand, by schedule or by power source. IPC: `setThemeMode`,
@@ -12,6 +12,10 @@ you choose it.
 - Add a Margin slider to the Bar tab: an Omarchy default bar's space from the screen edge,
   from 0 (flush, as Omarchy's own bar) to 32 px, per monitor. Until you move it the bar
   keeps its present space. Pill keeps its own.
+- Keep each monitor's workspaces when it comes back on another connector after a restart
+  or reconnect. The Repetitive counts and Non-repetitive lists were saved by connector,
+  so a swap could reset every monitor to the default split. They are now saved by
+  display. If your assignment was already reset, set it once more.
 
 # 4.5.4 — Omarchy's latest bar, and three fixes
 
