@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import qs.Commons
 import "lib/bars/omarchy" as OmarchyBar
 import "lib/bars/omarchy/BarModel.js" as BarModel
@@ -29,14 +30,177 @@ Item {
   property var stationBarMaximumHeights: ({})
   property string stationBarsKey: ""
 
+  // The user's own bar, or Omarchy's, run whole in place of Station's bars. Station must
+  // stay the selected bar for Omarchy to load its service, so it hosts that bar here and
+  // passes on what the shell gives and asks. `bar.stationHost` names it; the service
+  // writes it from the Bar tab (BarSettingsController.setHostBar). A bar that is not
+  // installed, has its own service, or fails to load gives way to Station's bars, and
+  // the bar actually shown is reported back to the service.
+  readonly property string hostBar: barConfig && BarModel.validPluginId(barConfig.stationHost)
+    ? barConfig.stationHost : ""
+  property string failedHostBar: ""
+  onHostBarChanged: failedHostBar = ""
+  // The entry read from a third-party bar's manifest, and the bar it was read for.
+  property var hostEntry: ({ bar: "", url: "" })
+  readonly property string hostBarUrl: !hosting ? ""
+    : hostBar === "omarchy.bar" ? "file://" + omarchyPath + "/shell/plugins/bar/Bar.qml"
+    : hostEntry.bar === hostBar ? hostEntry.url : ""
+  // A chosen bar holds Station's bars back while its manifest is read, so a switch does
+  // not flash them.
+  readonly property bool hosting: hostBar !== "" && hostBar !== failedHostBar
+  readonly property var hosted: hostLoader.item
+
+  FileView {
+    id: hostManifest
+    // Plugins are installed side by side, so the hosted bar is a sibling folder.
+    path: root.hostBar && root.hostBar !== "omarchy.bar" ? Qt.resolvedUrl("../" + root.hostBar + "/manifest.json") : ""
+    printErrors: false
+    onLoaded: root.readHostManifest(path, text())
+    onLoadFailed: root.hostManifestFailed(path)
+  }
+
+  // A FileView keeps the text of the path it last loaded, so the entry is taken here,
+  // for the bar this path names, and never read again in a binding.
+  function manifestBar(path) {
+    var parts = String(path || "").split("/")
+    return parts.length >= 2 && parts[parts.length - 1] === "manifest.json" ? parts[parts.length - 2] : ""
+  }
+
+  function readHostManifest(path, text) {
+    var bar = manifestBar(path)
+    if (!bar || bar !== hostBar) return
+    var manifest = null
+    try { manifest = JSON.parse(String(text || "")) } catch (error) {}
+    var kinds = manifest && Array.isArray(manifest.kinds) ? manifest.kinds : []
+    var entry = manifest && manifest.entryPoints ? String(manifest.entryPoints.bar || "") : ""
+    var valid = manifest && String(manifest.id || "") === bar && kinds.indexOf("bar") !== -1
+      // Omarchy runs a bar's service only while that bar is selected, never here.
+      && kinds.indexOf("service") === -1
+      && /^[A-Za-z0-9_-][A-Za-z0-9._\/-]*\.qml$/.test(entry) && entry.indexOf("..") === -1
+    if (!valid) {
+      console.warn("Station: bar " + bar + " cannot be hosted, showing Station's bars")
+      failedHostBar = bar
+      return
+    }
+    hostEntry = { bar: bar, url: String(Qt.resolvedUrl("../" + bar + "/" + entry)) }
+  }
+
+  function hostManifestFailed(path) {
+    var bar = manifestBar(path)
+    if (bar && bar === hostBar) failedHostBar = bar
+  }
+
+  // The hosted bar's shell: Station's, without its service. Only Station's own widget
+  // reaches Station's service, through the bridge ("One service").
+  QtObject {
+    id: hostedShell
+    readonly property var appLibrary: root.shell ? root.shell.appLibrary : null
+    readonly property var bar: root.shell ? root.shell.bar : null
+    readonly property var barConfig: root.shell ? root.shell.barConfig : ({})
+    readonly property var idleConfig: root.shell ? root.shell.idleConfig : ({})
+    readonly property bool sessionLocked: !!root.shell && root.shell.sessionLocked === true
+    readonly property var bootIntro: root.shell ? root.shell.bootIntro : null
+    function forward(name, args, fallback) {
+      return root.shell && typeof root.shell[name] === "function" ? root.shell[name].apply(root.shell, args) : fallback
+    }
+    function serviceFor(id) { return null }
+    function firstPartyServiceFor(id) {
+      var key = String(id || "")
+      return key === BarModel.stationId || key.indexOf(BarModel.stationId + ".") === 0
+        ? null : forward("firstPartyServiceFor", [key], null)
+    }
+    function pluginShellForBarEntry(ownerId, moduleName) { return forward("pluginShellForBarEntry", [ownerId, moduleName], null) }
+    function summon(id, payloadJson) { return forward("summon", [id, payloadJson], false) }
+    function hide(id) { return forward("hide", [id], false) }
+    function toggle(id, payloadJson) { return forward("toggle", [id, payloadJson], false) }
+    function isPluginOpen(id) { return forward("isPluginOpen", [id], false) }
+    function updateEntryInline(id, settings) { return forward("updateEntryInline", [id, settings], false) }
+    function mutateShellConfig(mutator) { return forward("mutateShellConfig", [mutator], false) }
+  }
+
+  // The hosted bar's widget registry: the shell's, with Station's own widget filled in.
+  // Omarchy compiles a plugin's widget only while it is placed, and counts the selected
+  // bar's plugin as the bar, never as placed, so Station's entry has no component while
+  // Station is selected. Station's own bars use the component compiled above
+  // (MonitorBar's stationWidgetComponent); a hosted bar draws the same one.
+  QtObject {
+    id: hostedRegistry
+    readonly property var source: root.barWidgetRegistry
+    readonly property int revision: source && source.revision !== undefined ? Number(source.revision) : 0
+    readonly property var widgets: {
+      var upstream = source && source.widgets ? source.widgets : ({})
+      var entry = upstream[BarModel.stationId]
+      if ((entry && entry.component) || !root.stationWidgetComponent) return upstream
+      var copy = Object.assign({}, upstream)
+      copy[BarModel.stationId] = { component: root.stationWidgetComponent, metadata: entry ? entry.metadata : ({}) }
+      return copy
+    }
+    function metadataFor(id) {
+      var entry = widgets[String(id || "")]
+      return entry ? entry.metadata : null
+    }
+    function availableIds() { return Object.keys(widgets) }
+    function has(id) { return widgets[String(id || "")] !== undefined }
+  }
+
+  Loader {
+    id: hostLoader
+    active: root.hostBarUrl !== ""
+    source: root.hostBarUrl
+    asynchronous: true
+    onLoaded: {
+      ["omarchyPath", "manifest", "pluginRegistry", "barConfig"].forEach(function(name) {
+        if (name in item) item[name] = Qt.binding(function() { return root[name] })
+      })
+      if ("shell" in item) item.shell = hostedShell
+      if ("barWidgetRegistry" in item) item.barWidgetRegistry = hostedRegistry
+    }
+    onStatusChanged: if (status === Loader.Error) {
+      console.warn("Station: bar " + root.hostBar + " failed to load, showing Station's bars")
+      root.failedHostBar = root.hostBar
+    }
+  }
+
+  function hostCall(name, args, fallback) {
+    return typeof hosted[name] === "function" ? hosted[name].apply(hosted, args) : fallback
+  }
+
+  // The service keeps its controls, edits and layer rules to the bar on screen. It is
+  // also told the choice and whether Station's row is saved, as this bar reads them: the
+  // shell refreshes a plugin service's copy of the bar config before the config itself,
+  // so the service sees each change of shell.json one write late (BarSettingsController).
+  readonly property string shownBar: hosting ? hostBar : ""
+  readonly property bool stationRowSaved: {
+    var layout = barConfig && barConfig.layout && typeof barConfig.layout === "object" ? barConfig.layout : null
+    return !!layout && BarModel.sections.some(function(section) {
+      return Array.isArray(layout[section]) && layout[section].some(function(entry) {
+        return BarModel.entryId(entry) === BarModel.stationId
+      })
+    })
+  }
+  readonly property string barReport: JSON.stringify([shownBar, hostBar, stationRowSaved])
+  property string reportedBar: ""
+  property var reportedTo: null
+  function reportShownBar() {
+    var api = BarBridge.current()
+    if (!api || typeof api.call !== "function") return
+    if (api === reportedTo && barReport === reportedBar) return
+    if (api.call("reportShownBar", [shownBar, hostBar, stationRowSaved]) === undefined) return
+    reportedTo = api
+    reportedBar = barReport
+  }
+  onBarReportChanged: reportShownBar()
+
   readonly property string focusedScreenName: Hyprland.focusedMonitor
     ? String(Hyprland.focusedMonitor.name || "") : ""
-  readonly property string position: validPosition(monitorEntry(focusedScreenName).position || defaultPosition())
+  readonly property string position: validPosition(hosted ? hosted.position
+    : monitorEntry(focusedScreenName).position || defaultPosition())
   readonly property bool vertical: position === "left" || position === "right"
-  readonly property int barSize: preferredInstance()
+  readonly property int barSize: hosted && hosted.barSize !== undefined ? hosted.barSize : preferredInstance()
     ? preferredInstance().barSize : (vertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal)
   readonly property string fontFamily: Style.font.family
-  readonly property bool barHidden: instances.length ? instances[0].barHidden === true : false
+  readonly property bool barHidden: hosted ? hosted.barHidden === true
+    : instances.length ? instances[0].barHidden === true : false
 
   function validPosition(value) {
     var text = String(value || "")
@@ -124,7 +288,7 @@ Item {
     interval: 100
     repeat: true
     running: true
-    onTriggered: root.refreshStationBars()
+    onTriggered: { root.refreshStationBars(); root.reportShownBar() }
   }
 
   Component.onCompleted: {
@@ -177,6 +341,7 @@ Item {
   // desktopReady). Each monitor's bar is drawn as Omarchy's is; a monitor whose
   // bar is turned off has nothing to draw, so it never holds the cover.
   function drawn() {
+    if (hosting) return !!hosted && hostCall("drawn", [], true)
     return instances.every(function(instance) {
       return !instance || !instance.targetScreen || instance.drawn()
     })
@@ -214,6 +379,7 @@ Item {
   }
 
   function moduleWidgets(pluginId) {
+    if (hosted) return hostCall("moduleWidgets", [pluginId], [])
     var result = []
     for (var i = 0; i < instances.length; i++)
       if (instances[i]) result = result.concat(instances[i].ownWidgets(pluginId))
@@ -230,6 +396,7 @@ Item {
   }
 
   function summonBarWidget(pluginId) {
+    if (hosted) return hostCall("summonBarWidget", [pluginId], false)
     var instance = preferredInstance()
     return instance ? instance.summonBarWidget(pluginId) : false
   }
@@ -238,17 +405,20 @@ Item {
   // for the Nth panel in a section. Count it on the focused monitor's bar, which
   // is the one the user is looking at.
   function panelWidgetIdAt(region, index) {
+    if (hosted) return hostCall("panelWidgetIdAt", [region, index], "")
     var instance = preferredInstance()
     return instance ? instance.panelWidgetIdAt(region, index) : ""
   }
 
   // The rest of what Omarchy's shell asks of its bar.
   function cycleBackground() {
+    if (hosted) return hostCall("cycleBackground", [])
     var instance = preferredInstance()
     if (instance) instance.cycleBackground()
   }
 
   function debugBarGeometry() {
+    if (hosted) return hostCall("debugBarGeometry", [], [])
     var out = []
     for (var i = 0; i < instances.length; i++) out = out.concat(instances[i].debugBarGeometry())
     return out
@@ -257,12 +427,14 @@ Item {
   // The stretches that hold widgets, as a clear bar's text color check is
   // handed them. Each monitor's bar asks with its own; this is the focused one's.
   function widgetSpans() {
+    if (hosted) return hostCall("widgetSpans", [], "")
     var instance = preferredInstance()
     return instance ? instance.widgetSpans() : ""
   }
 
   // Each screen's reserved thickness. Toasts and other plugins clear the bar by it.
   readonly property var screenBarSizes: {
+    if (hosted) return hosted.screenBarSizes || ({})
     var sizes = ({})
     for (var i = 0; i < instances.length; i++)
       if (instances[i]) Object.assign(sizes, instances[i].screenBarSizes)
@@ -270,10 +442,12 @@ Item {
   }
 
   function barSizeFor(screenName) {
+    if (hosted && typeof hosted.barSizeFor === "function") return hosted.barSizeFor(screenName)
     return BarModel.barSizeFor(screenBarSizes, screenName, barSize)
   }
 
   function hideBarWidget(pluginId) {
+    if (hosted) return hostCall("hideBarWidget", [pluginId], false)
     var hidden = false
     for (var i = 0; i < instances.length; i++)
       hidden = instances[i].hideBarWidget(pluginId) || hidden
@@ -281,6 +455,7 @@ Item {
   }
 
   function isBarWidgetOpen(pluginId) {
+    if (hosted) return hostCall("isBarWidgetOpen", [pluginId], false)
     for (var i = 0; i < instances.length; i++)
       if (instances[i].isBarWidgetOpen(pluginId)) return true
     return false
@@ -288,14 +463,15 @@ Item {
 
   // One handler for the full bar, independent of output count and lifetime.
   ShellIpc {
-    target: "omarchy.bar"
+    // A hosted bar answers for itself.
+    target: root.hosting ? "" : "omarchy.bar"
     function syncHidden(): void {
       for (var i = 0; i < root.instances.length; i++) root.instances[i].syncHidden()
     }
   }
 
   Variants {
-    model: Quickshell.screens
+    model: root.hosting ? [] : Quickshell.screens
 
     delegate: Component {
       OmarchyBar.MonitorBar {

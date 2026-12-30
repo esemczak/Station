@@ -14,7 +14,7 @@ Tags: **[V]** confirmed in this codebase or in platform testing, **[VERIFY]** co
 | Read | For | Tokens |
 | --- | --- | --- |
 | [Components](design/components.md) | Tabs, chips, buttons, toggles, list rows, dropdowns, sliders, monitor cards: which to use and how each looks. | 1600 |
-| [Layouts, frames and control rows](design/layouts.md) | Monitor rectangles and canvas framing, window preview, panel frame, shared control rows, portrait drawers. | 1600 |
+| [Layouts, frames and control rows](design/layouts.md) | Monitor rectangles and canvas framing, window preview, panel frame, shared control rows, portrait drawers. | 1700 |
 | [Color and typography tokens](design/tokens.md) | Every color, border and type token Station may use, and its role. | 1700 |
 <!-- /index -->
 

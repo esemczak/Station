@@ -52,20 +52,27 @@ QML harnesses cover that part.
 | `workspaces-tab` | Workspaces tab badges and roles in all three modes, − and + limits, Non-repetitive drop targets and moves, Cancel and Apply, and the disabled selector on one monitor, rendered |
 | `wallpaper-layout` | Crop gestures |
 | `wallpaper-tab` | Mode and Follow dropdown bindings, filename hints, per-monitor selection and native-menu requests, rendered with a fake owner |
+| `toggle-files` | The workspace toggle file with real `FileView` objects: a missing file written, Station's older file updated, another program's file kept |
 | `window-settings`, `window-sliders`, `windows-tab` | Window owner, slider pointer events, preview exchange |
+
+A harness window is a real window on the live desktop, and Omarchy tiles it beside the other
+windows on the focused workspace, so it rarely gets the size it asks for. Give a tab under
+test the panel's width, `Style.space(996)`, not the window's: a layout check then cannot
+pass or fail with the number of windows open.
 
 ## Continuous integration
 
 `.github/workflows/checks.yml` runs `Station portable checks`: `test/run.py` plus a
-whitespace check of the commit. It runs on pushes and pull requests to `main` and
+whitespace check of the commit. Its clone is shallow, so that check covers every file, as
+`test/run.py`'s own whitespace check does. It runs on pushes and pull requests to `main` and
 `dev` on a GitHub-hosted runner, with read-only permissions and no secrets. Do not run
 contributor pull requests on a runner attached to your desktop.
 
 Installed-host tests skip without Omarchy. Passing CI does not prove QML compilation,
 rendering or monitor behavior, so run `test/run.py all` locally before a release.
-GitHub requires this check on `main`. A second job, `Omarchy bar gap`, compares the pinned
-bar with Omarchy's development branch. It is not required, but a failure must be closed
-before a release ([Omarchy's bar](omarchy-bar.md#rules)).
+GitHub requires this check on `main`. Station follows Omarchy's stable releases only, so
+no job compares the bar with Omarchy's development branch. The gap check runs against the
+installed Omarchy in `test/run.py` ([Omarchy's bar](omarchy-bar.md#rules)).
 
 ## Evidence levels
 

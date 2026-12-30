@@ -23,6 +23,10 @@ kind, which does not inject the `anchorItem` and `bar` that `KeyboardPanel` requ
   the same preview and panel-evacuation path as the former toolbar menu.
 - The tabs are Displays, Workspaces, Bar, Windows, Color Match, Wallpaper, Keybindings, Settings and Theme Modes. Service
   setters keep numeric tab indices, and `Tabs.js` names them for feature code.
+- Each tab is built the first time the open panel shows it, and then kept for the life of
+  the widget, so a switch back is instant. A closed widget builds no tab: a bar rebuilds
+  its widgets often (a hosted bar on each turn between a horizontal and a vertical edge),
+  and building every tab on every output made that turn about 0.8 s slower.
 - The tabs stay label-only, with no numbered keycaps or digit shortcuts. While the panel
   has focus, plain `q` or Escape closes it; Shift, Control, Alt and Meta leave the key to
   other actions. Tab and arrow navigation still work.
@@ -33,7 +37,7 @@ kind, which does not inject the `anchorItem` and `bar` that `KeyboardPanel` requ
   halves; the bottom clear space is also 36 units. The card keeps
   one fixed base height across tabs; content scrolls when screen fitting reduces the available height. A rule separates the
   Station header from its wheel-scrollable tab rail; no scrollbar is visible. Its action
-  drawer alone adds card height while Keep/Revert or Cancel/Apply is needed. Portrait drawers are 72 scaled units high (the sum of both divider gaps). Buttons are horizontally centered. A message sits under them in caption type, at most two lines, and the buttons and message are vertically centered together. `lib/panel/ActionDrawer.qml` owns every feature drawer and the preview strip, and positions its children with `x`/`y` only: switching anchors at runtime once left Keep unpainted in a live portrait preview. Keybindings rows keep the label on the left and right-align the combo; a conflict is shown in the combo color, the conflict card's choices stack centered, and Cancel/Apply sit centered under the editor. Center landscape
+  drawer alone adds card height while Keep/Revert or Cancel/Apply is needed. Portrait drawers are 72 scaled units high (the sum of both divider gaps). Buttons are horizontally centered. A message sits under them in caption type, at most two lines, and the buttons and message are vertically centered together. `lib/panel/ActionDrawer.qml` owns every feature drawer and the preview strip, and positions its children with `x`/`y` only: switching anchors at runtime once left Keep unpainted in a live portrait preview. Keybindings rows keep the label on the left and right-align the combo beside a pencil button; a conflict is shown in the combo and pencil color, the conflict card's choices stack centered, and Cancel/Use default/Apply sit centered under the editor. Center landscape
   uses the output's full-screen card and stays clear of the bar on small screens.
 - Settings holds the two Show switches, panel style,
   and the installed version. Compact mode and open apps are on the Workspaces tab.

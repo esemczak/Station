@@ -10,7 +10,7 @@ const contract = read('lib/panel/ServiceContract.js');
 
 test('4.0 manifest exposes the full bar alongside the widget and service', () => {
   const manifest = JSON.parse(read('manifest.json'));
-  assert.equal(manifest.version, '4.5.4');
+  assert.equal(manifest.version, '4.7.2');
   assert.deepEqual(manifest.kinds, ['bar', 'bar-widget', 'service']);
   assert.equal(manifest.entryPoints.bar, 'Bar.qml');
 });
@@ -37,7 +37,7 @@ test('bar tab is read-only for display geometry and exposes all requested contro
   assert.deepEqual(require('../../lib/panel/Tabs.js').labels(), ["Displays", "Workspaces", "Bar", "Windows", "Color Match", "Wallpaper", "Keybindings", "Settings", "Theme Modes"]);
   assert.match(tab, /"Selected: " \+ root\.selectedDisplay\.name/);
   assert.match(tab, /Bars\.BarLayout/);
-  assert.match(tab, /objectName: "barPositionDropdown"[\s\S]*?root\.service\.setMonitorBarPosition\(root\.selectedDisplay\.name, value\)/);
+  assert.match(tab, /objectName: "barPositionDropdown"[\s\S]*?layoutCanvas\.requestBarPosition\(root\.selectedDisplay\.name, value\)/);
   // A click that selects a monitor must not also move its bar: the arrows show on the selected monitor only.
   assert.match(layout, /glyph: "←"[\s\S]*?delegate: Item \{[\s\S]*?visible: monitorCard\.isSelected/);
   assert.doesNotMatch(layout, /displaySelected\(monitorCard\.modelData\.name\)\s*\n\s*canvas\.service\.setMonitorBarPosition/);
@@ -74,7 +74,8 @@ test('bar tab is read-only for display geometry and exposes all requested contro
     assert.match(canvas, /horizontalInset: width \* 0\.1/);
     assert.match(canvas, /verticalInset: Math\.max\(height \* 0\.1, Style\.font\.caption \+ Style\.spacing\.sm \* 2\)/);
   }
-  const preview = layout.slice(layout.indexOf('id: barPreview'), layout.indexOf('\n      Text {', layout.indexOf('id: barPreview')));
+  const previewStart = layout.indexOf('id: barPreview');
+  const preview = layout.slice(previewStart, layout.indexOf('\n\n      MouseArea {', previewStart));
   assert.doesNotMatch(preview, /anchors\.(?:left|right|top|bottom)/);
   assert.match(preview, /parent\.width - canvas\.barEdgeGap \* 2/);
   assert.match(preview, /parent\.height - topInset - bottomInset/);
@@ -83,10 +84,13 @@ test('bar tab is read-only for display geometry and exposes all requested contro
   assert.doesNotMatch(layout, /objectName: "monitorName-/);
   assert.match(layout, /barEnabled\s*&&\s*monitorCard\.barSetting\.position/);
   assert.match(layout, /effectiveBarHeight \* canvas\.zoom/);
-  assert.match(tab, /PanelSeparator[\s\S]*Style\.space\(64\)/);
+  assert.match(layout, /objectName: "barToggleError"/);
+  assert.match(layout, /anchors\.bottom: parent\.bottom[\s\S]*?color: Commons\.Color\.urgent/,
+    'a refused bar toggle is reported on the layout canvas as the display error is');
+  assert.doesNotMatch(tab, /objectName: "barToggleError"/);
   assert.match(read('lib/panel/PanelSession.qml'), /sessionTabRestored/);
   assert.doesNotMatch(layout, /setDisplayPosition|previewLayout|drag/i);
-  assert.match(host, /Variants\s*\{[\s\S]*?model: Quickshell\.screens/);
+  assert.match(host, /Variants\s*\{[\s\S]*?model: root\.hosting \? \[\] : Quickshell\.screens/);
   assert.match(host, /configuredEnabledCount\(\) > 0/);
   assert.match(host, /onPopoutRequested: root\.closePeerPopouts\(monitorBar\)/);
   assert.match(host, /onBackgroundModeRequested: function\(mode\) \{ root\.requestMonitorBackground\(monitorBar, mode\) \}/);
@@ -124,9 +128,12 @@ test('bar tab is read-only for display geometry and exposes all requested contro
   assert.match(contract, /monitorBarMaximumContents: service\.monitorBarMaximumContents/);
   assert.match(contract, /reportMonitorBarMaximumContent: function/);
   assert.match(contract, /monitorBarMaximumContent: function/);
+  assert.match(contract, /hostedBarPosition: service\.hostedBarPosition/);
+  assert.match(contract, /setHostedBarPosition: function/);
   assert.match(proxy, /monitorBarMaximumContents/);
   assert.match(proxy, /function reportMonitorBarMaximumContent/);
   assert.match(proxy, /function monitorBarMaximumContent/);
+  assert.match(proxy, /function setHostedBarPosition/);
   assert.match(read('lib/bars/StationBar.qml'), /font\.pixelSize: root\.contentFontSize/);
   assert.doesNotMatch(read('lib/panel/StationPanel.qml'), /nativeContentSized/);
   assert.equal((monitorBar.match(/model: root\.targetScreen \? \[root\.targetScreen\] : \[\]/g) || []).length, 3);
@@ -289,7 +296,7 @@ test('the full bar answers Omarchy panel hotkeys from the focused monitor', () =
   const monitor = (name, id) => ({ targetScreenName: name, targetScreen: {},
     panelWidgetIdAt: (region, index) => region + ':' + index + ':' + id });
   const context = { instances: [monitor('DP-1', 'a'), monitor('HDMI-A-2', 'b')],
-    Hyprland: { focusedMonitor: { name: 'HDMI-A-2' } } };
+    Hyprland: { focusedMonitor: { name: 'HDMI-A-2' } }, hosted: null };
   context.preferredInstance = qmlFunction(bar, 'preferredInstance', context);
   const panelWidgetIdAt = qmlFunction(bar, 'panelWidgetIdAt', context);
   assert.equal(panelWidgetIdAt('right', '2'), 'right:2:b');
@@ -318,5 +325,5 @@ test('an Omarchy default bar keeps its saved margin and Pill keeps its safe spac
   assert.match(tab, /text: "MARGIN"/);
   assert.ok(tab.indexOf('id: styleRow') < tab.indexOf('id: marginRow'));
   assert.match(tab, /setMonitorBarMargin\(root\.selectedDisplay\.name, Math\.round\(value\)\)/);
-  assert.match(tab, /selectedMarginEditable: root\.selectedDisplay !== null\s+&& root\.selectedBar\.style !== "pill"/);
+  assert.match(tab, /selectedMarginEditable: root\.controlsEnabled\s+&& root\.selectedBar\.style !== "pill"/);
 });

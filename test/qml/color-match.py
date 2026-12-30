@@ -62,17 +62,21 @@ ShellRoot {
     implicitHeight: tab.implicitHeight
     color: Commons.Color.popups.background
     visible: true
+    // Hyprland tiles this window, so its width depends on the other windows on the
+    // workspace. The tab and its capture take the panel's own width instead.
     Rectangle {
       id: capture
-      anchors.fill: parent
+      width: Style.space(996)
+      height: parent.height
       color: Commons.Color.popups.background
-      ColorUi.ColorMatchTab { id: tab; width: parent.width; tokens: panel; service: fakeService
+      ColorUi.ColorMatchTab { id: tab; width: Style.space(996); tokens: panel; service: fakeService
         selectedDisplay: panel.selectedDisplay; bar: null; selectDisplay: function(name) { panel.selectDisplay(name) } }
     }
   }
 
   // The owner, on a temporary file, with a recording queue.
   property var queued: []
+  property int queuedBefore: 0
   property int answer: 0
   property var published: null
   property int saves: 0
@@ -86,6 +90,19 @@ ShellRoot {
     enqueue: function(argv, done) { queued = queued.concat([argv]); done(answer, answer ? "lua error" : "") }
     publishSettings: function(value) { published = value; owner.settings = value }
     saveSettings: function() { saves++ }
+  }
+  // Another program's file at the same path: Station neither replaces nor deletes it.
+  property var foreignQueued: []
+  ColorUi.ColorMatchController {
+    id: foreignOwner
+    togglePath: "FOREIGN"
+    profileDir: "/tmp/station-color-profiles"
+    started: true
+    monitors: [{ name: "HDMI-A-2", description: "Test Panel", serial: "1", colorManagementPreset: "srgb" }]
+    settings: ({ "Test Panel": { temperature: 5000, tint: 0, brightness: 100, gamma: 100, saturation: 100 } })
+    enqueue: function(argv, done) { foreignQueued = foreignQueued.concat([argv]); done(0, "") }
+    publishSettings: function(value) { foreignOwner.settings = value }
+    saveSettings: function() {}
   }
 
   function findObject(node, name) {
@@ -191,13 +208,35 @@ ShellRoot {
         answer = 0
         if (owner.setValue("HDMI-A-2", "temperature", 6500) !== "ok") { fail("neutral slider edit"); return }
         if (Object.keys(owner.settings).length !== 0 || saves !== 2) { fail("neutral removes adjustment"); return }
+        // Startup, reload and hotplug reconcile after the same step has begun a workspace
+        // migration. A missing file is written once Station is idle again, not never.
+        owner.operationState = "migrating"
+        owner.settings = ({ "Test Panel": { temperature: 5000, tint: 0, brightness: 100, gamma: 100, saturation: 100 } })
+        queuedBefore = queued.length
+        owner.reconcile()
+        if (queued.length !== queuedBefore) { fail("reconcile while migrating"); return }
+        owner.operationState = "idle"
+        phase = 15
+        return
+      }
+      if (phase === 15) {
+        var late = queued[queued.length - 1]
+        if (queued.length !== queuedBefore + 1 || owner.reconcileDue || late[8] !== "eval"
+            || late[9].indexOf('hl.monitor({ output = "HDMI-A-2", icc = ') !== 0) { fail("reconcile once idle " + (queued.length - queuedBefore)); return }
+        if (!foreignOwner.fileLoaded || !foreignOwner.foreign || foreignQueued.length !== 0
+            || foreignOwner.error !== foreignOwner.foreignError
+            || foreignOwner.setValue("HDMI-A-2", "tint", 20) !== "foreign" || foreignQueued.length !== 0) {
+          fail("foreign file " + foreignOwner.foreign + " " + foreignQueued.length + " " + foreignOwner.error); return }
         console.log("COLOR_MATCH_OK")
         Qt.quit(); stop()
       }
     }
   }
 }
-'''.replace("OUTPUT", str(output)).replace("TOGGLE", str(root / "toggles" / "station-color.lua"))
+'''.replace("OUTPUT", str(output)).replace("TOGGLE", str(root / "toggles" / "station-color.lua")).replace(
+        "FOREIGN", str(root / "foreign" / "station-color.lua"))
+    (root / "foreign").mkdir()
+    (root / "foreign" / "station-color.lua").write_text("-- another program\n")
     (root / "shell.qml").write_text(qml)
     try:
         result = subprocess.run(["quickshell", "--no-color", "-p", str(root)],

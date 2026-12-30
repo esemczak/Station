@@ -32,6 +32,26 @@ function ownerFunction(name, context) {
     const host = context.hostConfig;
     return JSON.stringify(host && (host.bar || host).monitors || {});
   });
+  getter('hostBar', () => {
+    const host = context.hostConfig, bar = host && (host.bar || host);
+    return bar && typeof bar.stationHost === 'string' ? bar.stationHost : null;
+  });
+  getter('activeHostBar', () => context.shownBar !== null && context.shownBar !== undefined
+    ? String(context.shownBar) : (context.hostBar || ''));
+  getter('ownBar', () => context.activeHostBar === '');
+  getter('globalBarPosition', () => {
+    const host = context.hostConfig, bar = host && (host.bar || host);
+    const value = bar && bar.position;
+    return ['top', 'bottom', 'left', 'right'].includes(value) ? value : '';
+  });
+  if (!('pendingHostedPosition' in context)) context.pendingHostedPosition = '';
+  getter('hostedBarPosition', () => {
+    if (['top', 'bottom', 'left', 'right'].includes(context.pendingHostedPosition))
+      return context.pendingHostedPosition;
+    const value = context.globalBarPosition;
+    return ['top', 'bottom', 'left', 'right'].includes(value) ? value : 'top';
+  });
+  if (!('reportedLayout' in context)) context.reportedLayout = null;
   context.Store ||= require('../../lib/platform/Store.js');
   context.parseJson ||= (text, fallback) => { try { return JSON.parse(String(text || '')); } catch { return fallback; } };
   context.ownWrites ||= {};
@@ -39,7 +59,7 @@ function ownerFunction(name, context) {
   context.echoSettle ||= { restart() {} };
   if (!context.echoHelpers) {
     context.echoHelpers = true;
-    for (const helper of ['rowText', 'recordOwnWrite', 'ownEcho', 'commitMonitorBar'])
+    for (const helper of ['rowText', 'recordOwnWrite', 'ownEcho', 'commitMonitorBar', 'activeShellBar'])
       context[helper] ||= ownerFunction(helper, context);
   }
   context.requestLayerSync ||= () => { context.syncBarBlur(); if (context.syncBarGaps) context.syncBarGaps(); };

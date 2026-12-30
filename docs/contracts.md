@@ -10,14 +10,15 @@ behavior. If the code disagrees, one of them has a bug, so find out which. The
 <!-- index contracts -->
 | Read | For | Tokens |
 | --- | --- | --- |
-| [Station actions and events](contracts/actions.md) | Switching, sending and moving windows, direction, starting station, Omarchy renumbering (workspace authority), follow focus, compositor events. | 1500 |
-| [Bars](contracts/bars.md) | Per-monitor bars: sections, dragging, click targets, plugin widgets, presence, position, size, style, background and blur. | 2300 |
-| [Color Match](contracts/color-match.md) | ICC profile controls, what each one changes in the profile, storage, live apply and rollback. | 1100 |
-| [Display edits](contracts/displays.md) | Modes, geometry, the marked block in monitors.lua, preview, evacuation, Keep and Revert, the internal Off flag, enabling outputs, screen recovery, laptop screensaver. | 3000 |
+| [Station actions and events](contracts/actions.md) | Switching, sending and moving windows, direction, starting station, Omarchy renumbering (workspace authority), follow focus, compositor events. | 1600 |
+| [Bars](contracts/bars.md) | Per-monitor bars: sections, dragging, click targets, plugin widgets, presence, position, size, style, background and blur. | 2500 |
+| [Color Match](contracts/color-match.md) | ICC profile controls, what each one changes in the profile, storage, live apply and rollback. | 1200 |
+| [Display edits](contracts/displays.md) | Modes, geometry, the marked block in monitors.lua, preview, evacuation, Keep and Revert, the internal Off flag, enabling outputs, screen recovery, laptop screensaver. | 3200 |
+| [A hosted bar](contracts/hosted-bar.md) | Running the user's own bar, or Omarchy's, inside Station's bar entry: bar.stationHost, the first start's question, the Bar tab's Bar: dropdown, Station's widget there, removal. | 2000 |
 | [Station indicator and open apps](contracts/indicator.md) | How fresh the bar's station number is, indicator styles, Compact mode, app icons, drawer. | 1000 |
-| [Keybindings](contracts/keybindings.md) | Default combos, IPC methods, conflict sources and statuses, unbind rules, the key picker. | 900 |
-| [Stock widgets, restart and removal](contracts/lifecycle.md) | Hiding and restoring Omarchy's own widgets (leases), what a restart keeps, what removal cleans up. | 800 |
-| [Panel](contracts/panel.md) | Frame size, styles, tabs, keys, the Workspaces tab, dropdown scroll hints, text size, brightness, reopening after a bar rebuild. | 2000 |
+| [Keybindings](contracts/keybindings.md) | Default combos, IPC methods, conflict sources and statuses, unbind rules, changing a shortcut, the key picker. | 1400 |
+| [Stock widgets, restart and removal](contracts/lifecycle.md) | Hiding and restoring Omarchy's own widgets (leases), what a restart keeps, what removal cleans up. | 900 |
+| [Panel](contracts/panel.md) | Frame size, styles, tabs, keys, the Workspaces tab, dropdown scroll hints, text size, brightness, reopening after a bar rebuild. | 2100 |
 | [Theme modes](contracts/theme-modes.md) | Light and dark presets, manual and automatic switching by schedule or power source, how a preset is applied, IPC. | 1000 |
 | [Wallpaper](contracts/wallpaper.md) | Modes and controls, theme and background choosers, framing, Span, Follow, theme intros, image safety. | 2200 |
 | [Windows tab](contracts/windows.md) | Gaps, Dwindle split, rounding and animation speed: ranges, the save and apply sequence, the preview. | 800 |

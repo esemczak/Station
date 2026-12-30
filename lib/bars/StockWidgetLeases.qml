@@ -13,6 +13,8 @@ Item {
   property var persisted: ({})
   property var saveState: null
   property var enqueue: null
+  // Receives each plugin list read from the shell.
+  property var listed: null
 
   property int stockDisableAttempts: 0
   property int displayDisableAttempts: 0
@@ -140,6 +142,7 @@ Item {
   function handleStockPlugins(raw) {
     var list = parseJson(raw, [])
     var changed = false
+    if (Array.isArray(list) && list.length && typeof listed === "function") listed(list)
     var displayEntry = list.find(function(item) { return item.id === "omarchy.monitor" })
     var workspaceEntry = list.find(function(item) { return item.id === "omarchy.workspaces" })
     if (displayEntry) displayWidgetEnabled = !!displayEntry.enabled
@@ -221,4 +224,23 @@ Item {
   }
 
   Timer { id: leaseVerify; interval: 600; onTriggered: if (!pluginList.running) pluginList.running = true }
+
+  // The plugin list alone, for the Bar tab's choices. It settles no lease: a widget the
+  // user showed again stays shown until the next start or Settings change, as before.
+  function listPlugins() {
+    if (!started || pluginListing.running) return
+    pluginListing.running = true
+  }
+
+  Process {
+    id: pluginListing
+    command: ["omarchy-shell", "shell", "listPlugins"]
+    property string captured: ""
+    stdout: StdioCollector { waitForEnd: true; onStreamFinished: pluginListing.captured = text }
+    onRunningChanged: if (running) captured = ""
+    onExited: function(code) {
+      var list = code === 0 ? root.parseJson(pluginListing.captured, []) : []
+      if (Array.isArray(list) && list.length && typeof root.listed === "function") root.listed(list)
+    }
+  }
 }

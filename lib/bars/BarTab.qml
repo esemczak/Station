@@ -14,6 +14,25 @@ Column {
   required property var service
   required property var selectedDisplay
   property bool narrow: false
+  // The panel is open on this tab.
+  property bool active: visible
+  // Another bar is shown in place of Station's, so these controls change nothing on screen.
+  readonly property bool hosted: !!service && !!service.hostBar
+  // A first start found another bar installed: ask which one the user was on.
+  readonly property bool askBar: !!service && service.barChoicePending === true
+  readonly property var barChoices: (service && Array.isArray(service.barOptions) ? service.barOptions : [])
+    .map(function(option) { return { value: String(option.id), label: String(option.name), enabled: option.enabled !== false } })
+  readonly property bool controlsEnabled: selectedDisplay !== null && !hosted
+  property bool barAsked: false
+  onActiveChanged: { if (!active) barAsked = false; Qt.callLater(askBarChoice) }
+  onAskBarChanged: Qt.callLater(askBarChoice)
+  Component.onCompleted: Qt.callLater(askBarChoice)
+  // The dropdown opens by itself once each time the tab is shown with the question open.
+  function askBarChoice() {
+    if (!askBar || barAsked || !active || barChoices.length === 0) return
+    barAsked = true
+    barDropdown.open()
+  }
   readonly property var selectedBar: selectedDisplay && service
     ? service.monitorBar(selectedDisplay.name)
     : ({ enabled: true, position: "top", width: 100, height: 0, background: "solid", style: "default", contentSize: 0, margin: -1 })
@@ -35,7 +54,7 @@ Column {
   readonly property int selectedContentSize: Math.max(selectedMinimumContentSize,
     Math.min(selectedMaximumContentSize, selectedRequestedContentSize))
   // Only the Omarchy default style takes a margin. Pill keeps its own safe space.
-  readonly property bool selectedMarginEditable: root.selectedDisplay !== null
+  readonly property bool selectedMarginEditable: root.controlsEnabled
     && root.selectedBar.style !== "pill"
   readonly property int selectedMargin: BarModel.edgeInset(selectedBar.style, selectedBar.background,
     selectedBar.margin, Math.round(Style.space(8)))
@@ -87,7 +106,10 @@ Column {
           anchors.right: parent.right
           anchors.rightMargin: root.pad
           anchors.verticalCenter: parent.verticalCenter
-          text: "SELECT A SIDE"
+          objectName: "barLayoutPrompt"
+          text: root.askBar ? "WHICH BAR WERE YOU USING?"
+            // A hosted bar reads its side from shell.json, written when the panel closes.
+            : root.hosted ? "SIDE APPLIES WHEN THE PANEL CLOSES" : "SELECT A SIDE"
           color: root.tokens.textDim
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
@@ -103,7 +125,23 @@ Column {
         tokens: root.tokens; service: root.service
         narrow: root.narrow
         selectedDisplayName: root.selectedDisplay ? root.selectedDisplay.name : ""
+        hosted: root.hosted
         onDisplaySelected: function(name) { root.selectDisplay(name) }
+        PanelUi.InlineDropdown {
+          id: barDropdown
+          objectName: "barHostDropdown"
+          anchors.top: parent.top; anchors.topMargin: root.tokens.space2
+          anchors.right: parent.right; anchors.rightMargin: root.tokens.space3
+          z: 10
+          prefix: "Bar: "
+          value: root.service ? root.service.hostBar : ""
+          options: root.barChoices
+          popupMinWidth: root.tokens.space6 * 7
+          popupAlignRight: true
+          foreground: root.tokens.textDim
+          // Any pick answers the first start's question, the bar already shown included.
+          onPicked: function(value) { if (root.service) root.service.setHostBar(value) }
+        }
       }
     }
 
@@ -137,7 +175,10 @@ Column {
           anchors.leftMargin: geometry.headingHeight
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width - Style.space(56)
-          text: root.selectedDisplay ? "Selected: " + root.selectedDisplay.name : "No monitor selected"
+          objectName: "barControlsHeading"
+          // The controls are off while another bar is shown: they belong to Station's bars.
+          text: root.hosted ? "Only works for Station bar"
+            : root.selectedDisplay ? "Selected: " + root.selectedDisplay.name : "No monitor selected"
           color: root.tokens.textPrimary
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
@@ -172,18 +213,18 @@ Column {
                   { value: "left", label: "Left" },
                   { value: "right", label: "Right" }
                 ]
-                enabled: root.selectedDisplay !== null && root.selectedBar.enabled
+                enabled: root.selectedDisplay !== null && (root.hosted || root.selectedBar.enabled)
                 opacity: enabled ? 1 : root.tokens.disabledOpacity
                 onChanged: function(value) {
                   if (root.service && root.selectedDisplay)
-                    root.service.setMonitorBarPosition(root.selectedDisplay.name, value)
+                    layoutCanvas.requestBarPosition(root.selectedDisplay.name, value)
                 }
               }
             }
             Binding {
               target: positionDropdown
               property: "value"
-              value: root.selectedBar.position
+              value: root.hosted ? layoutCanvas.hostedPosition : root.selectedBar.position
             }
             Ui.PanelSeparator {
               anchors.bottom: parent.bottom
@@ -210,7 +251,7 @@ Column {
               maximum: root.selectedMaximumContentSize
               integer: true
               value: root.selectedContentSize
-              enabled: root.selectedDisplay !== null
+              enabled: root.controlsEnabled
               opacity: enabled ? 1 : root.tokens.disabledOpacity
               onReleased: function(value) {
                 if (root.service && root.selectedDisplay)
@@ -253,7 +294,7 @@ Column {
               maximum: root.selectedMaximumHeight
               integer: true
               value: root.selectedHeight
-              enabled: root.selectedDisplay !== null
+              enabled: root.controlsEnabled
               opacity: enabled ? 1 : root.tokens.disabledOpacity
               onReleased: function(value) {
                 if (root.service && root.selectedDisplay)
@@ -285,7 +326,7 @@ Column {
               maximum: 100
               integer: true
               value: root.selectedBar.width
-              enabled: root.selectedDisplay !== null
+              enabled: root.controlsEnabled
               opacity: enabled ? 1 : root.tokens.disabledOpacity
               onReleased: function(value) {
                 if (root.service && root.selectedDisplay)
@@ -326,7 +367,7 @@ Column {
                   { value: "transparent", label: "Transparent" },
                   { value: "blur", label: "Blur" }
                 ]
-                enabled: root.selectedDisplay !== null
+                enabled: root.controlsEnabled
                 opacity: enabled ? 1 : root.tokens.disabledOpacity
                 onChanged: function(value) {
                   if (root.service && root.selectedDisplay)
@@ -361,7 +402,7 @@ Column {
                   { value: "default", label: "Omarchy default" },
                   { value: "pill", label: "Pill" }
                 ]
-                enabled: root.selectedDisplay !== null
+                enabled: root.controlsEnabled
                 opacity: enabled ? 1 : root.tokens.disabledOpacity
                 onChanged: function(value) {
                   if (root.service && root.selectedDisplay)
@@ -411,23 +452,6 @@ Column {
           }
         }
       }
-    }
-  }
-
-  Ui.PanelSeparator { width: parent.width; foreground: Commons.Color.popups.text }
-  Item {
-    width: parent.width; height: root.narrow && !layoutCanvas.barToggleError ? 0 : Style.space(64)
-    Text {
-      objectName: "barToggleError"
-      anchors.left: parent.left; anchors.leftMargin: root.pad
-      anchors.right: parent.right; anchors.rightMargin: root.pad
-      anchors.verticalCenter: parent.verticalCenter
-      text: layoutCanvas.barToggleError
-      textFormat: Text.PlainText
-      color: Commons.Color.urgent
-      font.family: Style.font.family
-      font.pixelSize: Style.font.caption
-      wrapMode: Text.WordWrap
     }
   }
 }

@@ -36,6 +36,11 @@ QtObject {
   readonly property int rememberedTab: snapshot ? snapshot.rememberedTab : 0
   readonly property string rememberedDisplayName: snapshot ? snapshot.rememberedDisplayName : ""
   readonly property var displayWidgetEnabled: snapshot ? snapshot.displayWidgetEnabled : null
+  readonly property string hostBar: snapshot && snapshot.hostBar ? snapshot.hostBar : ""
+  readonly property string hostedBarPosition: snapshot && snapshot.hostedBarPosition
+    ? String(snapshot.hostedBarPosition) : "top"
+  readonly property var barOptions: snapshot && Array.isArray(snapshot.barOptions) ? snapshot.barOptions : []
+  readonly property bool barChoicePending: snapshot ? snapshot.barChoicePending === true : false
   readonly property var workspaceWidgetEnabled: snapshot ? snapshot.workspaceWidgetEnabled : null
   readonly property var screensaver: snapshot && snapshot.screensaver ? snapshot.screensaver : ({ enabled: false, brightness: 0 })
   readonly property var themeModes: snapshot && snapshot.themeModes ? snapshot.themeModes
@@ -77,7 +82,7 @@ QtObject {
   function showWorkspace(value, output) { return call("showWorkspace", [value, output]) }
   function setSetting(name, value) { return call("setSetting", [name, value]) }
   function setModeValue(mode, target) { return call("setModeValue", [mode, target]) }
-  function setBinding(id, combo) { return call("setBinding", [id, combo]) }
+  function setBindings(changes) { return call("setBindings", [changes]) }
   function approveBinding(combo) { return call("approveBinding", [combo]) }
   function setDisplayTransform(name, value) { return call("setDisplayTransform", [name, value]) }
   function setDisplayPosition(name, x, y) { return call("setDisplayPosition", [name, x, y]) }
@@ -126,6 +131,10 @@ QtObject {
   function setPanelScreenName(value) { return call("setPanelScreenName", [value]) }
   function setPanelTransferUntil(value) { return call("setPanelTransferUntil", [value]) }
   function setRememberedTab(value) { return call("setRememberedTab", [value]) }
+  function setHostBar(id) { return call("setHostBar", [id]) }
+  function setHostedBarPosition(position) { return call("setHostedBarPosition", [position]) }
+  // Bar.qml reports the bar it shows through the bridge itself; listed so the surface stays one.
+  function reportShownBar(id, chosen, rowSaved) { return call("reportShownBar", [id, chosen, rowSaved]) }
   function setRememberedDisplayName(value) { return call("setRememberedDisplayName", [value]) }
 
   // These are queried from bindings. Read `snapshot` first so the binding

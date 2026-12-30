@@ -1,4 +1,4 @@
-<!-- summary: What the host gives plugin widgets: bar api, tray sizing, service lookup, clipping and hover, panel hotkeys. -->
+<!-- summary: What the host gives plugin widgets: bar api, tray sizing, service lookup, clipping and hover, panel hotkeys, a hosted bar's side change. -->
 <!-- code: lib/bars/omarchy/** Bar.qml -->
 # Hosting plugin widgets on a replacement bar
 
@@ -91,3 +91,29 @@ Dated sections are investigations, oldest first. A later one can supersede an ea
 - **[LIVE]** With Station's bar active, `omarchy-shell shell togglePanelAt right 1`
   answered `unknown` and the hotkeys opened nothing. `Bar.qml` now forwards the call
   to the focused monitor's bar.
+
+## A hosted Omarchy bar turning between horizontal and vertical (2026-12-21)
+
+- **[LIVE]** Station hosting Omarchy 4.6.1's bar, `omarchy bar position` timed from the
+  `shell.json` write to the moved layer on eDP-1: top to left 1.75 s, left to top 2.15 s,
+  top to bottom 0.17 s, bottom to top 0.15 s. A side arrow in the Bar tab adds only the
+  250 ms after the panel closes (`publishDelay`).
+- **[SRC]** Omarchy's bar draws its strip through
+  `Loader { sourceComponent: root.vertical ? verticalBar : horizontalBar }`, so a turn
+  between a horizontal and a vertical edge builds the other strip and its widgets. The
+  shell passes the new `barConfig` on at once (`mutateShellConfig`, `onBarConfigChanged`),
+  and Station's `Bar.qml` binds it straight to the hosted bar, which `applyBarConfig()`s
+  it at once. Station's own bars keep one arrangement for both orientations
+  ([differences](../omarchy-bar.md#what-station-adds)), so they turn without it.
+- **[LIVE]** With Station disabled and Omarchy's bar selected, the same moves took 0.98 to
+  1.32 s between a horizontal and a vertical edge (two rounds each of top, left and right)
+  and under 0.1 s between top and bottom. So hosting added about 0.8 s to a turn.
+- **[QTTEST]** The extra time was Station's own widget. Omarchy's bar builds every widget
+  again in the new strip, and Station's widget (`Panel.qml`) built its whole panel, every
+  tab included, while closed. In `bar-drag` with two outputs, a hosted turn took 184 to
+  210 ms of synchronous work with Station's widget on the bar and 11 to 21 ms without it.
+  Each tab is now built the first time the open panel shows it
+  ([panel](../contracts/panel.md#frame-and-tabs)): a turn with Station's widget then took
+  37 to 44 ms, and the first open about 24 ms instead of 5 ms. Building the tabs with an
+  asynchronous `Loader` instead was one 130 ms stall: Quickshell does not spread an
+  asynchronous build across frames.

@@ -17,6 +17,72 @@ you choose it. Workspace assignments are also saved by display.
   so a swap could reset every monitor to the default split. They are now saved by
   display. If your assignment was already reset, set it once more.
 
+# 4.7.2 — Send windows out of the scratchpad again
+
+Saved settings stay as they are.
+
+- Move a window out of the scratchpad or the Quake console with `SUPER + SHIFT + n` and
+  `SUPER + SHIFT + ALT + n` again. On Hyprland 0.57 the keys did nothing. Reported by
+  @smarkson in #40, with the cause and a fix.
+- Leave a window in the scratchpad when Station finishes an interrupted monitor change.
+  On Hyprland 0.57 it could be moved back to its old station.
+
+# 4.7.1 — Keep each monitor's own resolution
+
+Saved settings stay as they are.
+
+- Stop saving a resolution that a monitor only dropped to for a moment, such as 800x600 on
+  a laptop panel. Changing any display setting in that moment saved it for good.
+  Station now saves the resolution you chose, or a laptop panel's native one. A panel that
+  is already stuck needs its resolution picked once more in the Displays tab. Reported by
+  @nurfaizfoat in #35.
+- Number workspaces in Repetitive mode as Omarchy does again. Omarchy moved the file that
+  holds each monitor's numbers, and Station was still looking in the old place.
+
+# 4.7.0 — Change any shortcut
+
+Saved settings stay as they are.
+
+- Change any Station shortcut in the Keybindings tab with its new **Change** button, with
+  or without a conflict. A row of numbers or arrows changes its modifiers together, and
+  **Use default** brings the original back. Each row shows the shortcut in use.
+- Stop showing all 36 of Omarchy's default shortcuts as conflicts when Omarchy runs in a
+  language other than English. Reported by @Beginner2026-de in #34, and found and fixed
+  independently by @acezhe in #41.
+- Stop treating a line in `bindings.lua` that only unbinds a key as a personal shortcut on
+  that key. Reported by @Beginner2026-de in #34.
+- Refuse a shortcut that another Station action already uses, instead of running both.
+- Replace Omarchy's or your own shortcut fully when a Station shortcut moves onto its key,
+  number keys included, instead of leaving both active.
+
+# 4.6.1 — Leave other programs' files alone
+
+Saved settings stay as they are.
+
+- Change or delete Station's two files in Omarchy's shared toggle folder,
+  `station-workspaces.lua` and `station-color.lua`, only when they begin with Station's
+  own first line, as every file Station has written does. Another program's file at
+  either path is left as it is, and the Color Match tab says so. Found in the
+  marketplace review.
+
+# 4.6.0 — Keep your own bar
+
+Saved settings stay as they are.
+
+From this version on, Station follows Omarchy's stable releases only. Issues and pull
+requests based on Omarchy's dev or edge channels are no longer accepted: please reproduce
+on the latest stable Omarchy before you report.
+
+- Keep your own bar: choose it in the Bar tab's **Bar:** menu, and Station runs it with
+  Station's widget added. From @zackkitzmiller's #36.
+- Show a bar plugin installed while Station runs in the **Bar:** menu the next time you
+  open Station, with no shell restart.
+- While another bar is shown, say in the Bar tab that its size and style controls only
+  work for Station's bar, and that the bar's side changes when the panel closes.
+- Turn Omarchy's bar, or another bar shown inside Station, between a horizontal and a
+  vertical edge about 0.8 s faster.
+- Bring Color Match profiles back when Station starts again after being turned off.
+
 # 4.5.4 — Omarchy's latest bar, and three fixes
 
 Saved settings stay as they are.

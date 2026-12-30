@@ -31,7 +31,7 @@ Item {
   id: root
 
   property var shell: null
-  onShellChanged: Qt.callLater(barSettings.reconcileActiveBarLayout)
+  onShellChanged: barSettings.scheduleReconcile()
   // Observe Omarchy's global edge independently of our per-monitor overrides.
   readonly property string focusedBarScreenName: Hyprland.focusedMonitor
     ? String(Hyprland.focusedMonitor.name || "") : ""
@@ -67,9 +67,14 @@ Item {
   readonly property string parkedTogglePath: stateDir + "/internal-monitor-disable.parked"
   readonly property string workspaceAuthorityPath: Quickshell.env("HOME") + "/.local/state/omarchy/toggles/hypr/station-workspaces.lua"
   readonly property string colorTogglePath: Quickshell.env("HOME") + "/.local/state/omarchy/toggles/hypr/station-color.lua"
-  // Omarchy's record of each monitor's workspace block. Read only.
-  readonly property string omarchyBlocksPath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
-    + "/omarchy/monitor-workspaces"
+  readonly property string omarchyState: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy"
+  // Omarchy's record of each monitor's workspace block, and where 4.5 kept it. Read only.
+  readonly property string omarchyBlocksPath: omarchyState + "/monitors/workspaces"
+  readonly property string oldBlocksPath: omarchyState + "/monitor-workspaces"
+  property string omarchyBlocksText: ""
+  property string oldBlocksText: ""
+  // The mode, position and scale chosen in Omarchy's display panel. Read only.
+  readonly property string panelSettingsPath: omarchyState + "/monitors/settings"
   property var omarchyBlocks: ({ byConnector: {}, taken: [] })
   // Repetitive is Omarchy's own numbering, so its reconcile runs.
   readonly property bool omarchyWorkspaces: Grid.blocked(workspaceMap)
@@ -80,6 +85,12 @@ Item {
   readonly property var workspaceMap: workspaceData.mapping
   readonly property alias bindStatuses: keybindings.bindStatuses
   readonly property alias displayWidgetEnabled: leases.displayWidgetEnabled
+  // The bar shown in place of Station's: "" for Station's own bars.
+  readonly property string hostBar: barSettings.activeHostBar
+  // A hosted bar's one edge on every monitor.
+  readonly property string hostedBarPosition: barSettings.hostedBarPosition
+  readonly property var barOptions: barSettings.barOptions
+  readonly property bool barChoicePending: barSettings.choicePending
   readonly property alias workspaceWidgetEnabled: leases.workspaceWidgetEnabled
   readonly property alias windowSettingsBusy: windowSettings.windowSettingsBusy
   readonly property var colorMatch: colorMatchController.snapshot
@@ -99,7 +110,8 @@ Item {
   readonly property alias panelEvacuationWaiting: panel.panelEvacuationWaiting
   readonly property alias panelEvacuationFrom: panel.panelEvacuationFrom
   readonly property alias panelEvacuationReleases: panel.panelEvacuationReleases
-  readonly property alias rememberedTab: panel.rememberedTab
+  // While the first start's bar question is open, the panel opens where it is answered.
+  readonly property int rememberedTab: barSettings.choicePending ? Tabs.index("bar") : panel.rememberedTab
   readonly property alias rememberedDisplayName: panel.rememberedDisplayName
 
   // A preview is an editing session, not a lock: the draft stays editable
@@ -185,6 +197,7 @@ Item {
     persisted: root.persisted
     saveState: function() { store.saveState() }
     enqueue: function(command, done) { compositor.enqueue(command, done) }
+    listed: function(plugins) { barSettings.pluginsListed(plugins); root.sendActiveNotice() }
   }
   Displays.ScreenRecovery {
     id: screenRecovery
@@ -197,6 +210,7 @@ Item {
     refresh: function(includeClients, done) { compositor.refresh(includeClients, done) }
     reconcile: function() { workspace.reconcile() }
     reportError: function(message) { root.layoutError = message }
+    configuredMode: function(display) { return displayController.configuredMode(display) }
   }
   Stations.WorkspaceAuthority {
     id: workspaceAuthority
@@ -206,7 +220,7 @@ Item {
   }
   Bars.BarLayerSync {
     id: barLayers
-    active: root.started && root.configLoaded
+    active: root.started && root.configLoaded && barSettings.ownBar
     displays: root.displayDraft
     monitorBar: function(name) { return barSettings.monitorBar(name) }
     windowValues: root.config.windows || ({})
@@ -236,6 +250,14 @@ Item {
       panel.setPanelTransferUntil(Date.now() + 3000)
     }
     requestLayerSync: function() { barLayers.syncBarBlur(); barLayers.syncBarGaps() }
+    fresh: store.fresh
+    savedChoicePending: root.persisted.barChoicePending === true
+    persistChoicePending: function(value) { root.persisted.barChoicePending = value; store.saveState() }
+    operationBusy: function() { return root.state === "previewing" || root.state === "applyingLayout" }
+    listPlugins: function() { leases.listPlugins() }
+    // Station's runtime gap and blur rules belong to its own bars. A reload clears them,
+    // and BarLayerSync applies them again when the bars return.
+    onOwnBarChanged: if (!ownBar && root.started) Quickshell.execDetached(["hyprctl", "reload"])
   }
   WindowsUi.WindowSettingsController {
     id: windowSettings
@@ -305,6 +327,7 @@ Item {
     stateDir: root.stateDir
     monitorsPath: root.monitorsPath
     internalDisablePath: root.internalDisablePath
+    panelSettingsPath: root.panelSettingsPath
     parkedTogglePath: root.parkedTogglePath
     candidatePath: root.stateDir + "/monitors.lua.candidate"
     plainCandidatePath: root.stateDir + "/monitors-block.plain.lua.candidate"
@@ -660,11 +683,27 @@ Item {
       if (!config.hideDisplay && persisted.displayLease) leases.restoreDisplayLease()
       leases.acquireStockLeases()
       if (!persisted.activeNoticeShown) {
-        Quickshell.execDetached(["notify-send", "Station", "Station is active. SUPER+1…0 now switch stations."])
-        persisted.activeNoticeShown = true
-        store.saveState()
+        // Sent once the plugin list is read, so it can say when the Bar tab has a question.
+        activeNoticeDue = true
+        activeNoticeFallback.restart()
       }
     }) })
+  }
+
+  property bool activeNoticeDue: false
+  Timer {
+    id: activeNoticeFallback
+    interval: 5000
+    onTriggered: root.sendActiveNotice()
+  }
+  function sendActiveNotice() {
+    if (!activeNoticeDue) return
+    activeNoticeDue = false
+    activeNoticeFallback.stop()
+    Quickshell.execDetached(["notify-send", "Station", "Station is active. SUPER+1…0 now switch stations."
+      + (barSettings.choicePending ? " Using another bar? Open Station and choose it in the Bar tab." : "")])
+    persisted.activeNoticeShown = true
+    store.saveState()
   }
 
   // A login starts on Station 1, whatever was open at shutdown. A shell restart
@@ -804,7 +843,7 @@ Item {
   function revertPreview(reason) { return displayController.revertPreview(reason) }
   function switchStation(value) { return stations.showStation(value) }
   function showWorkspace(value, output) { return stations.showWorkspace(value, output) }
-  function setBinding(id, combo) { return keybindings.setBinding(id, combo) }
+  function setBindings(changes) { return keybindings.setBindings(changes) }
   function approveBinding(combo) { return keybindings.approveBinding(combo) }
   function setWindowSetting(key, value) { return windowSettings.setWindowSetting(key, value) }
   function setColorValue(name, key, value) { return colorMatchController.setValue(name, key, value) }
@@ -829,6 +868,12 @@ Item {
   function setPanelScreenName(value) { return panel.setPanelScreenName(value) }
   function setPanelTransferUntil(value) { return panel.setPanelTransferUntil(value) }
   function setRememberedTab(value) { return panel.setRememberedTab(value) }
+  function setHostBar(id) {
+    if (panelWanted) panel.setPanelTransferUntil(Date.now() + 3000)
+    return barSettings.setHostBar(id)
+  }
+  function setHostedBarPosition(position) { return barSettings.setHostedBarPosition(position) }
+  function reportShownBar(id, chosen, rowSaved) { return barSettings.reportShownBar(id, chosen, rowSaved) }
   function setRememberedDisplayName(value) { return panel.setRememberedDisplayName(value) }
   function acknowledgePanelEvacuation(serial, screenName) { return panel.acknowledgePanelEvacuation(serial, screenName) }
 
@@ -840,13 +885,14 @@ Item {
 
   Component.onDestruction: {
     BarBridge.clear(barBridge)
-    Quickshell.execDetached(Recovery.cleanupCommand(stateDir, monitorsPath, persisted.stockLease, persisted.displayLease, workspaceAuthorityPath, colorTogglePath))
+    Quickshell.execDetached(Recovery.cleanupCommand(stateDir, monitorsPath, persisted.stockLease, persisted.displayLease, workspaceAuthorityPath, colorTogglePath, hostBar))
   }
 
   // Connector -> block, and every block Omarchy has handed out, as its bar reads it.
-  function readOmarchyBlocks(text) {
+  // An upgraded Omarchy can leave the old file behind, so the new one wins.
+  function readOmarchyBlocks() {
     var next = { byConnector: {}, taken: [] }
-    String(text || "").split("\n").forEach(function(line) {
+    String(omarchyBlocksText || oldBlocksText).split("\n").forEach(function(line) {
       var fields = line.split("\t")
       var block = parseInt(fields[0], 10)
       if (fields.length < 3 || !/^[0-9]+$/.test(fields[0]) || block >= Grid.MAX_STATIONS) return
@@ -860,8 +906,16 @@ Item {
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
-    onLoaded: root.readOmarchyBlocks(text())
-    onLoadFailed: root.readOmarchyBlocks("")
+    onLoaded: { root.omarchyBlocksText = text(); root.readOmarchyBlocks() }
+    onLoadFailed: { root.omarchyBlocksText = ""; root.readOmarchyBlocks() }
+  }
+  FileView {
+    path: root.oldBlocksPath
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: { root.oldBlocksText = text(); root.readOmarchyBlocks() }
+    onLoadFailed: { root.oldBlocksText = ""; root.readOmarchyBlocks() }
   }
   onOmarchyBlocksChanged: if (started && state === "idle" && !Grid.equal(workspaceMap, targetMapping())) workspace.reconcile()
 
@@ -901,7 +955,7 @@ Item {
       systemAuthorityVersion: root.persisted.systemAuthorityVersion || 0,
       station: root.currentStation, lanes: root.lanes, unmanaged: root.unmanaged,
       globalBarPosition: barSettings.globalBarPosition, lastGlobalBarPosition: barSettings.lastGlobalBarPosition,
-      bars: root.config.bars, colorMatch: root.colorMatch,
+      bars: root.config.bars, colorMatch: root.colorMatch, workspaceFileForeign: workspaceAuthority.foreign,
       themeModes: { preferences: themeModesController.preferences, status: themeModesController.status,
         busy: themeModesController.busy, notice: themeModesController.notice },
       screensaver: { preferences: laptopScreensaver.settings, target: laptopScreensaver.targetName,
@@ -919,6 +973,7 @@ Item {
       stockLease: root.persisted.stockLease, stockDisableAttempts: leases.stockDisableAttempts,
       stockDisableRunning: leases.stockDisableRunning, displayLease: root.persisted.displayLease,
       displayDisableAttempts: leases.displayDisableAttempts, displayDisableRunning: leases.displayDisableRunning,
-      displayWidgetEnabled: root.displayWidgetEnabled }) }
+      displayWidgetEnabled: root.displayWidgetEnabled, hostBar: root.hostBar,
+      hostedBarPosition: root.hostedBarPosition }) }
   }
 }

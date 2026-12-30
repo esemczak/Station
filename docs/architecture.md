@@ -87,7 +87,7 @@ Service object. Only that owner writes its private state.
 | `WorkspaceController` | Migration journal, phases, retries, commit | `workspace-map.json` |
 | `DisplayController` | Draft, preview, baseline, Keep and Revert, candidate files, countdown | `monitors.lua`, preview token |
 | `ScreenRecovery` | Stale Wayland output check and one recovery cycle | none |
-| `BarSettingsController` | Per-monitor rows, deferred host publication, measured limits | `config.bars`, shell config |
+| `BarSettingsController` | Per-monitor rows, deferred host publication, measured limits, the hosted bar choice | `config.bars`, shell config (`bar.stationHost`), `barChoicePending` in `state.json` |
 | `BarLayerSync` | Station's named bar layer rule and the runtime blur override | none |
 | `WorkspaceAuthority` | Stops Omarchy renumbering workspaces | `toggles/hypr/station-workspaces.lua` |
 | `StockWidgetLeases` | Hiding and restoring stock widgets | leases in `state.json` |
@@ -170,15 +170,17 @@ reloads the host config and can recreate the bar under an open panel.
 | Path | Owner | Content |
 | --- | --- | --- |
 | `~/.config/omarchy/station/config.json` | `SettingsStore` | Preferences, identities, lanes, binds, bars, wallpaper |
-| `~/.local/state/omarchy/station/state.json` | `SettingsStore` | Last station, applied binds, leases, lifecycle flags |
+| `~/.local/state/omarchy/station/state.json` | `SettingsStore` | Last station, applied binds, leases, lifecycle flags, the first start's open bar question (`barChoicePending`) |
 | `~/.local/state/omarchy/station/workspace-map.json` | `WorkspaceController` | Committed map, pending journal, preview baseline |
 | `~/.local/state/omarchy/station/session` | `Service` | Hyprland signature of the last start, to tell a login from a shell restart |
 | `~/.local/state/omarchy/station/preview.token` | `DisplayController` | Marks an active preview for the watchdog |
 | `~/.local/state/omarchy/station/monitors-block.plain.lua` | `DisplayController` | Retained for older cleanup scripts ([why](decisions.md#keep-the-plain-geometry-copy)) |
 | `~/.local/state/omarchy/station/wallpapers/` | `WallpaperController` | Private image copies |
 | `~/.config/hypr/monitors.lua` | `DisplayController` | Marked block at the beginning. Station never changes other lines. |
+| `~/.local/state/omarchy/monitors/settings` | Omarchy | Read by `DisplayController` for each monitor's configured mode. Keep writes it through Omarchy's command. |
 | `~/.config/hypr/looknfeel.lua` | `WindowSettingsController` | Marked section at the beginning. Station never changes other lines. |
-| `~/.local/state/omarchy/toggles/hypr/station-color.lua` | `ColorMatchController` | Whole file, Station's own. Absent when no monitor is adjusted. |
+| `~/.local/state/omarchy/toggles/hypr/station-workspaces.lua` | `WorkspaceAuthority` | Whole file, Station's own when its first line is Station's marker. Any other file there is left alone. |
+| `~/.local/state/omarchy/toggles/hypr/station-color.lua` | `ColorMatchController` | Whole file, Station's own when its first line is Station's header. Any other file there is left alone. Absent when no monitor is adjusted. |
 | `~/.local/state/omarchy/station/color/*.icc` | `ColorMatchController` | One profile per adjusted connector, named by its content hash |
 
 ## How to add a feature

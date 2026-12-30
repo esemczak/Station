@@ -9,7 +9,7 @@ This page records how Hyprland, Omarchy and Quickshell actually behave, so nobod
 | Read | For | Tokens |
 | --- | --- | --- |
 | [Bar blur and thickness](platform/bar-blur.md) | Layer-rule blur with global blur off, pass count, measured thickness against the stock bar. | 600 |
-| [Hosting plugin widgets on a replacement bar](platform/bar-hosting.md) | What the host gives plugin widgets: bar api, tray sizing, service lookup, clipping and hover, panel hotkeys. | 1600 |
+| [Hosting plugin widgets on a replacement bar](platform/bar-hosting.md) | What the host gives plugin widgets: bar api, tray sizing, service lookup, clipping and hover, panel hotkeys, a hosted bar's side change. | 2100 |
 | [Bar geometry, dragging and position](platform/bar-layout.md) | Reserved space, spacing, edges, host sections, widget dragging, positions reverting, on/off stutter. | 3100 |
 | [Bar text, image and logo rendering](platform/bar-rendering.md) | Content zoom, blurry text and images, the Station mark's tint, size and alignment. | 3000 |
 | [Color Match ICC behavior](platform/color-match.md) | How Hyprland applies an ICC profile, what is ignored, how to clear one. | 800 |
@@ -17,7 +17,7 @@ This page records how Hyprland, Omarchy and Quickshell actually behave, so nobod
 | [Display preview and Keep investigations](platform/display-transactions.md) | Crashes and repairs in preview, Keep, reload-safe persistence and cold-start geometry. | 2700 |
 | [Hyprland configuration, events and startup](platform/hyprland-config.md) | hyprctl eval and Lua config, reload effects, socket2 events, cold start, untrusted text, setting authority. | 2100 |
 | [Station indicator and app icons](platform/indicator.md) | Open-app feed, icon sources and focus styling, indicator latency and live workspace. | 1600 |
-| [Keybinding behavior](platform/keybindings.md) | How Hyprland and Omarchy report, register and remove binds, code: keys, modifier order. | 1100 |
+| [Keybinding behavior](platform/keybindings.md) | How Hyprland and Omarchy report, register and remove binds, code: keys, modifier order. | 1200 |
 | [Monitor behavior](platform/monitors.md) | hl.monitor rules, modes, mirror, disable, availableModes, stale outputs, ten-bit, crashes seen while switching. | 1800 |
 | [Panel across bar rebuilds](platform/panel-rebuilds.md) | Why an open panel closed or jumped to another output when the bar or a stock widget changed. | 1400 |
 | [Panel popout, canvas and controls](platform/panel.md) | KeyboardPanel structure and sizing, pointer input on the layout canvas, host dropdown and slider behavior, brightness and text size commands. | 2500 |
@@ -25,7 +25,7 @@ This page records how Hyprland, Omarchy and Quickshell actually behave, so nobod
 | [Theme tokens in qs.Commons and qs.Ui](platform/theme.md) | Which Color, Style and Border tokens exist, live theme switching, the Qt 6.12 Color singleton. | 700 |
 | [Wallpaper and themes](platform/wallpaper.md) | Background layers, choosers, Screen remap crash, image decoding limits, theme and background change signals, theme switching. | 2100 |
 | [Window settings](platform/windows.md) | Gaps, split, rounding and animation through hl.config, direct persistence, the Windows preview. | 2100 |
-| [Workspace behavior](platform/workspaces.md) | Workspace rules, moves, renumbering by Omarchy, reconnects, scratchpads, four outputs. | 2500 |
+| [Workspace behavior](platform/workspaces.md) | Workspace rules, moves, renumbering by Omarchy, reconnects, scratchpads, four outputs. | 2600 |
 <!-- /index -->
 
 ## How to use this document

@@ -118,9 +118,10 @@ test('direct chooser refuses busy state without opening a picker', () => {
 test('tab presentation identities agree with all nine instantiated feature tabs', () => {
   const order = tabOrder();
   assert.deepEqual(order, ['Displays', 'Workspaces', 'Bar', 'Windows', 'Color Match', 'Wallpaper', 'Keybindings', 'Settings', 'Theme Modes']);
-  const rows = [...panel.matchAll(/\b\w+\.(\w+)Tab \{[^\n]*?visible: root\.selectedTab === Tabs\.index\("(\w+)"\)/g)];
+  // Each tab's Loader is shown by its own id, built by the same id, and loads that tab.
+  const rows = [...panel.matchAll(/visible: root\.selectedTab === Tabs\.index\("(\w+)"\)\n\s+active: root\.tabBuilt\("\1"\)\n\s+sourceComponent: \w+\.(\w+)Tab \{/g)];
   assert.equal(rows.length, order.length);
-  for (const [, name, id] of rows) assert.equal(order[Tabs.index(id)].replace(/ /g, ''), name, name);
+  for (const [, id, name] of rows) assert.equal(order[Tabs.index(id)].replace(/ /g, ''), name, name);
   assert.equal(Tabs.index("unknown"), -1);
   for (const value of [-1, 9, 1.5, "2", null, NaN]) assert.equal(Tabs.validIndex(value), false);
   for (let i = 0; i < order.length; i++) {
@@ -131,14 +132,15 @@ test('tab presentation identities agree with all nine instantiated feature tabs'
 });
 
 test('key capture is active only on the opened Keybindings tab without knowing its ordinal', () => {
-  const source = read('lib/keybindings/KeybindingsTab.qml');
+  const source = read('lib/keybindings/BindingEditor.qml');
   const expression = source.match(/available: ([^\n]+)/)[1];
-  assert.equal(expression.trim(), 'keybindingsTab.active');
+  assert.equal(expression.trim(), 'root.tab.active');
+  assert.match(read('lib/keybindings/KeybindingsTab.qml'), /BindingEditor \{[^}]*tab: keybindingsTab/);
   const active = panel.match(/Keys\.KeybindingsTab \{ active: ([^;]+);/)[1];
   for (const label of tabOrder()) for (const opened of [false, true]) {
     const visible = label === 'Keybindings';
     const enabled = runInNewContext(active, { root: { opened }, visible });
-    assert.equal(runInNewContext(expression, { keybindingsTab: { active: enabled } }), opened && visible, label);
+    assert.equal(runInNewContext(expression, { root: { tab: { active: enabled } } }), opened && visible, label);
   }
 });
 

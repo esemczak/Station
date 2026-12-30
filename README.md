@@ -1,9 +1,9 @@
 <div align="center">
   <img src="assets/station-main-logo.svg" alt="Station" width="112">
-  <h1>All Displays, One flow.</h1>
+  <h3>All Displays, One flow.</h3>
   <p>
-    <a href="https://omarchy.org"><img src="https://img.shields.io/badge/Omarchy-4.5-A6B465?style=flat-square" alt="Omarchy 4.5"></a>
-    <a href="manifest.json"><img src="https://img.shields.io/badge/Station-4.5.4-A6B465?style=flat-square" alt="Station 4.5.4"></a>
+    <a href="https://omarchy.org"><img src="https://img.shields.io/badge/Omarchy-4.5%2B-A6B465?style=flat-square" alt="Omarchy 4.5 or later"></a>
+    <a href="manifest.json"><img src="https://img.shields.io/badge/Station-4.7.2-A6B465?style=flat-square" alt="Station 4.7.2"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-A6B465?style=flat-square" alt="Apache 2.0 license"></a>
   </p>
   <p>
@@ -22,8 +22,6 @@
     <a href="#keybindings">Keybindings</a>
   </p>
 </div>
-
----
 
 ## Meet Station
 
@@ -83,8 +81,6 @@ To remove Station:
 omarchy plugin remove yakumy.station
 ```
 
----
-
 ## Startup
 
 Click the Station logo in the bar to open the panel. Station finds your displays and
@@ -100,11 +96,9 @@ Start with **Displays** to arrange your screens, then **Workspaces** to choose h
 workspaces are assigned. **Bar**, **Windows**, **Color Match** and **Wallpaper**
 customize the look. **Keybindings** lets you change any shortcut.
 
----
-
 ## Displays
 
-![Displays tab](docs/assets/readme/display-tab.png)
+![Displays tab](docs/assets/readme/display-tab.gif)
 
 Station manages up to four displays. Drag monitors to where they sit on your desk,
 rotate a screen, and choose **Extend**, **Mirror** or **Single**. Select a monitor to set its brightness, scale, resolution
@@ -128,8 +122,6 @@ This tab is the core of Station. Decide how your workspaces are assigned, how ma
 you need on each monitor, and how the bar shows them. The layout updates as you
 change the controls. Changes wait for **Apply**, and **Cancel** undoes them.
 
----
-
 ## Modes
 
 Choose how workspaces are numbered in the Workspaces tab:
@@ -139,8 +131,6 @@ Choose how workspaces are numbered in the Workspaces tab:
 | **Station** | Every monitor switches together. `SUPER + 1` shows Station 1 on all screens. |
 | **Repetitive** | Every monitor numbers its own workspaces from 1, as Omarchy 4.5 does. |
 | **Non-repetitive** | Each number belongs to one monitor, as in Omarchy 4.0. |
-
----
 
 ## Workspaces
 
@@ -152,21 +142,26 @@ Pick the bar indicator style (S1 S2 S3, 1 2 3, I II III or 一 二 三), a compa
 numerals use the bar font with fontconfig's CJK fallback; install `noto-fonts-cjk` if
 they show as boxes.
 
----
-
 ## Directions
+
+![Stations Direction](docs/assets/readme/directions.gif)
 
 **Stations Direction** matches station navigation to your physical layout: LTR, RTL,
 TTB or BTT. `CTRL + SUPER + arrows` move to the next or previous station in that
 direction. It works in Station mode.
 
----
-
 ## Bars
 
 ![Bar tab](docs/assets/readme/bar-tab.gif)
 
-Every monitor gets its own bar. Select a monitor to show or hide its bar, move it to
+If you use a bar of your own (a clone of Omarchy's bar, or another bar plugin), choose it
+in the Bar tab's **Bar:** menu. Station runs it as it is, with Station's widget added to
+it: the logo, the station numbers and the open apps move together as one widget there.
+Station's own per-monitor bars and their controls are then off. A fresh install that finds
+another bar asks you once, in that menu. A bar plugin with its own service can't be run
+this way. Removing Station selects your bar again.
+
+With Station's bars on, every monitor gets its own bar. Select a monitor to show or hide its bar, move it to
 any edge with the arrows, and set its content size, height, width, background and
 style. You can also drag a bar's free area toward another
 edge, drag any widget (Station's logo and its indicator, each on its own) to a new place, and pull one off the bar to
@@ -186,8 +181,6 @@ unless its plugin [brings its own link](docs/widget-services.md) to that service
 
 ![Bar with transparent background](docs/assets/readme/bar-transparent.png)
 
----
-
 ## Windows
 
 ![Windows tab](docs/assets/readme/windows-tab.gif)
@@ -196,11 +189,9 @@ Tune inner and outer gaps, the next window's size, border roundness and animatio
 speed. Sample windows on your layout show the result while you drag. Release to apply.
 Speed 0 turns animations off.
 
----
-
 ## Color Match
 
-![Color Match tab](docs/assets/readme/color-match-tab.png)
+![Color Match tab](docs/assets/readme/color-match-tab.gif)
 
 Give every monitor the look you want, from a warm, film-like tone to cool and crisp,
 or simply make all your screens show the same white. Select a monitor and adjust its
@@ -209,8 +200,6 @@ release the slider, and the settings follow the monitor to another port.
 
 No digging through your monitor's buttons and on-screen menus. Station does it all
 from your desktop.
-
----
 
 ## Wallpapers
 
@@ -255,10 +244,8 @@ omarchy-shell yakumy.station followAutomaticTheme
 | Previous / next station | `CTRL + SUPER + arrows` |
 | Move across monitors and stations | `SUPER + SHIFT + CTRL + arrows` |
 
-Change any shortcut in the **Keybindings** tab. Station checks for conflicts before
-it applies a change. Removing Station restores Omarchy's default shortcuts.
-
----
+Change any shortcut in the **Keybindings** tab with its **Change** button. Station checks
+for conflicts before it applies a change. Removing Station restores Omarchy's default shortcuts.
 
 ## Development
 

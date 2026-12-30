@@ -148,15 +148,19 @@ ShellRoot {
         station.open()
       } else if (step === 1 || step === 6) {
         if (!require(station.opened && root.state.panelWanted, "open intent")) return
+        // Each tab is built the first time the open panel shows it: show every one.
+        if (!require(step === 6 || station.builtTabs === 1 << station.selectedTab, "only the shown tab is built")) return
+        for (var shown = 0; shown < 8; shown++) station.selectedTab = shown
+        if (!require(station.builtTabs === 255, "each shown tab is built")) return
         station.selectedTab = 6
       } else if (step === 2 || step === 7) {
         if (!require(root.state.rememberedTab === 6, "tab setter")) return
         var content = find(station, "stationTabContent", [])
         if (!require(content && content.children.length >= 8, "all tabs")) return
         if (!require(root.sliderClearance(content, []), "hovered slider endpoint clearance")) return
-        var keys = content.children[6]
+        var keys = content.children[6].item
         keys.beginBindingEdit(root.state.bindStatuses[0]); keys.editingKey = "K"; keys.applyBindingEdit()
-        if (!require(root.calls.some(function(row) { return row[0] === "setBinding" && row[1][1] === "SUPER + K" }), "key action")) return
+        if (!require(root.calls.some(function(row) { return row[0] === "setBindings" && row[1][0]["switch-1"] === "SUPER + K" }), "key action")) return
         station.close()
       } else if (step === 3 || step === 8) {
         if (!require(!station.opened && !root.state.panelWanted && root.state.rememberedTab === 0, "explicit dismissal")) return
@@ -180,7 +184,7 @@ ShellRoot {
       } else if (step >= 11 && step <= 22) {
         var index = Math.floor((step - 11) / 2)
         var content = find(station, "stationTabContent", [])
-        var tab = content.children[index]
+        var tab = content.children[index].item
         if (step % 2 === 1) {
           station.selectedTab = index
           tab.narrow = true
@@ -203,19 +207,19 @@ ShellRoot {
       } else if (step === 23) {
         console.log("PANEL_GEOMETRY_PASS six portrait tabs with equal frames and centered dividers")
         station.open()
-        var tab = find(station, "stationTabContent", []).children[1]
+        var tab = find(station, "stationTabContent", []).children[1].item
         station.selectedTab = 1
         tab.draft = Object.assign({}, tab.draft, {showOpenApps: !tab.draft.showOpenApps})
         tab.notice = ""
       } else if (step === 24) {
-        var tab = find(station, "stationTabContent", []).children[1]
+        var tab = find(station, "stationTabContent", []).children[1].item
         var drawer = find(tab, "workspacesDrawer", [])
         var actions = find(drawer, "workspacesActions", [])
         if (!require(tab.dirty && Math.abs(actions.y + actions.height / 2 - drawer.height / 2) < 1
             && root.centeredIn(actions, drawer), "empty drawer centers buttons")) return
         tab.notice = "A longer workspace message that wraps under the action buttons."
       } else if (step === 25) {
-        var tab = find(station, "stationTabContent", []).children[1]
+        var tab = find(station, "stationTabContent", []).children[1].item
         var drawer = find(tab, "workspacesDrawer", [])
         if (!require(root.drawerReadable(drawer), "drawer message stays under centered buttons")) return
         console.log("PANEL_DRAWER_PASS empty and populated compact drawers")
@@ -224,11 +228,11 @@ ShellRoot {
         station.selectedTab = 0
         root.state = Object.assign({}, root.state, {state: "previewing", previewSeconds: 9,
           config: Object.assign({}, root.state.config, {panelPosition: "bar-portrait"})})
-        find(station, "stationTabContent", []).children[0].narrow = false
+        find(station, "stationTabContent", []).children[0].item.narrow = false
       } else if (step >= 26 && step <= 28) {
-        find(station, "stationTabContent", []).children[0].narrow = step !== 27
+        find(station, "stationTabContent", []).children[0].item.narrow = step !== 27
       } else if (step === 29) {
-        var tab = find(station, "stationTabContent", []).children[0]
+        var tab = find(station, "stationTabContent", []).children[0].item
         var drawer = find(tab, "displayActions", [])
         var keep = find(drawer, "displayKeep", []), revert = find(drawer, "displayRevert", [])
         var scroll = find(station, "stationTabScroll", [])
@@ -242,21 +246,27 @@ ShellRoot {
         console.log("PANEL_PREVIEW_PASS portrait Keep and Revert survive a landscape/portrait toggle")
         root.state = Object.assign({}, root.state, {state: "idle"})
         station.selectedTab = 6
-        var keys = find(station, "stationTabContent", []).children[6]
+        var keys = find(station, "stationTabContent", []).children[6].item
         keys.beginBindingEdit(root.state.bindStatuses[0])
       } else if (step === 30) {
-        var keys = find(station, "stationTabContent", []).children[6]
+        var keys = find(station, "stationTabContent", []).children[6].item
         if (!require(keys.narrow, "keybindings follow Bar portrait")) return
         var labels = findAll(keys, "bindingLabel", [], [])
         var combos = findAll(keys, "bindingCombo", [], [])
         if (!require(labels.length === 8 && combos.length === 8, "binding rows")) return
         for (var i = 0; i < combos.length; i++) {
           var row = combos[i].parent
+          var change = find(row, "bindingChange", [])
+          if (!require(change && change.visible && Math.abs(change.x + change.width - (row.width - row.sideInset)) < 1,
+              "change button on the right " + i)) return
           var right = combos[i].x + combos[i].width
-          if (!require(Math.abs(right - (row.width - row.sideInset)) < 1
+          if (!require(right < change.x && change.x - right < Style.space(16)
               && combos[i].horizontalAlignment === Text.AlignRight, "combo right-aligned " + i)) return
-          if (!require(labels[i].x + labels[i].width <= combos[i].x + 0.5, "label clears combo " + i)) return
+          if (!require(labels[i].x + labels[i].width <= combos[i].x + 0.5 && !labels[i].truncated && !combos[i].truncated,
+              "label clears combo " + i)) return
         }
+        // The fixture's shortcut is on its default, so show the third button for the width check.
+        find(keys, "bindingDefault", []).visible = true
         for (var name of ["conflictChoices", "bindingEditActions"]) {
           var group = find(keys, name, [])
           if (!require(group && group.visible && root.centeredIn(group, group.parent)
@@ -264,9 +274,9 @@ ShellRoot {
         }
         console.log("PANEL_KEYS_PASS portrait keybinding rows and centered conflict actions")
         var content = find(station, "stationTabContent", [])
-        var settingsTrack = find(content.children[7], "switchTrack", [])
-        var barTrack = find(find(content.children[2], "barEnabledSwitch", []), "switchTrack", [])
-        if (!require(content.children[7].narrow && settingsTrack && barTrack
+        var settingsTrack = find(content.children[7].item, "switchTrack", [])
+        var barTrack = find(find(content.children[2].item, "barEnabledSwitch", []), "switchTrack", [])
+        if (!require(content.children[7].item.narrow && settingsTrack && barTrack
             && settingsTrack.width === Math.round(Style.space(44) * 0.7)
             && settingsTrack.height === Math.round(Style.space(24) * 0.7)
             && barTrack.width === Math.round(Style.space(32) * 0.7)

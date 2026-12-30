@@ -38,10 +38,18 @@ detached fixed script with validated positional arguments:
    stop. This is a restart.
 3. Otherwise restore only the leased widgets. Each widget command retries, and a widget
    that still fails does not stop the remaining steps.
+   Then, when Station hosted the user's own bar and `shell.json` has no `bar.id`, select
+   that bar again with `omarchy plugin enable`. Disabling a bar plugin deletes `bar.id`,
+   which alone would show Omarchy's default bar. A bar chosen since is left alone. Once
+   omacom/omarchy#21433 is in, Omarchy returns to the bar Station replaced by itself and
+   `bar.id` is no longer empty, so this stays a fallback for older Omarchy. The id must
+   match Omarchy's `valid_plugin_id` (`^[A-Za-z0-9][A-Za-z0-9._-]*$`, no `..`) in
+   `BarModel.validPluginId`, `Recovery.js` and the script's own `case`.
 4. Neutralize the current marked block by changing `disabled = true` to `false` and
    clearing `mirror`, with a backup and an atomic replace. Geometry stays. Single and
    Mirror do not outlive the plugin.
-5. Delete Station's `station-workspaces.lua` and `station-color.lua` toggle files.
+5. Delete Station's `station-workspaces.lua` and `station-color.lua` toggle files, each
+   only if it is a regular file whose first line is Station's marker.
 6. Run `hyprctl reload`, which clears runtime binds and rules and returns every output
    to its own colors. `SUPER + n` must work immediately.
 

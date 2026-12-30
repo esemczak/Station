@@ -59,8 +59,8 @@ Never delete or reclone the checkout, and never push from it.
 ## Publish
 
 1. Check the worktree, fetch `origin` and inspect divergence.
-2. Run `python3 test/lint/bar-upstream.py --latest`. If it reports a gap, close it first
-   ([how](omarchy-bar.md#close-a-gap)).
+2. On the newest stable Omarchy, run `python3 test/lint/bar-upstream.py`. If it reports
+   a gap, close it first ([how](omarchy-bar.md#close-a-gap)). A release never ships with one.
 3. Commit the reviewed work on `dev`.
 4. Fast-forward local `main` from `dev`, then return to `dev`.
 5. Run `git push origin dev`, then `git push origin main`. There is no need to wait for

@@ -88,6 +88,30 @@ It missed the reworked dragging, kept a surface only as deep as the bar, and ran
 remap three weeks after Omarchy dropped it. Since then every difference is listed and
 checked on each commit ([Omarchy's bar](omarchy-bar.md)).
 
+## Host the user's own bar instead of replacing it
+
+Enabling Station used to replace any bar the user had built, and disabling it left
+Omarchy's default. Station cannot run as a widget on that bar: Omarchy counts a `bar`
+plugin as enabled only while it is the selected bar, and loads its service only then.
+Splitting Station into a service plugin and a bar plugin would break the shared
+`BarBridge.js` instance, run the service only while the logo is a saved row, and lose
+every upgrading user whose `bar.id` names Station. So Station stays the selected bar and
+loads the other bar's `Bar.qml` inside its own entry ([A hosted bar](contracts/hosted-bar.md)).
+
+Omarchy keeps no record of the bar it replaced, so Station does not guess it from what is
+installed: a bar being installed does not mean it was in use. A fresh install with another
+bar asks once, in the Bar tab's dropdown where the answer lives, not in a popup.
+omacom/omarchy#21433 proposes `bar.previousId`; Station reads it when it is there.
+
+## Follow Omarchy's stable channel only
+
+Decided on 2026-12-21. Station supports Omarchy's stable channel (`omarchy-version-channel`
+prints `stable`), and issues are accepted only from it. Station's bar follows stable
+releases, not Omarchy's development branch: the gap check compares with the installed
+Omarchy, and a gap is closed when a stable update brings it. Following the development
+branch meant porting changes stable users would not have for weeks, and a CI job that went
+red whenever Omarchy's bar moved.
+
 ## Files over 500 lines
 
 Split a file where a part already has its own inputs, as `WallpaperSurfaces` and `TabRail`

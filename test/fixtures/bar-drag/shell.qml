@@ -516,7 +516,28 @@ ShellRoot {
         [function() { root.same(root.ids("tray"), ["test.inner", "test.reel"], "dropped in") }, 10]
       ], drag("test.inner", "tray", "omarchy.menu", "left", 0.8), [
         [function() { root.same(root.ids("tray"), ["test.reel"], "dragged out"); root.same(root.ids("left"), ["omarchy.menu", "test.inner"], "left") }, 10]
-      ]))
+      ])),
+
+      // A panel from the left or right section opens at that end of the bar, and one
+      // from the tray's drawer follows the side the tray sits on.
+      scenario("a panel aligns to its section's end of the bar", [
+        configure(function(bar) { root.layout(bar, { left: [{ id: "omarchy.menu" }, { id: "test.reel" }], center: [{ id: "omarchy.clock" }, { id: "test.b" }], right: [{ id: "test.a" }, { id: "test.tray" }], tray: [{ id: "test.inner" }] }) }),
+        [function() {
+          if (typeof root.bar.popoutAlignOf !== "function") return root.check(false, "the bar answers popoutAlignOf")
+          var align = function(name) { return root.bar.popoutAlignOf(root.instanceOf(name)) }
+          root.same(["test.reel", "test.a", "test.inner", "omarchy.clock", "test.b"].map(align), ["start", "end", "end", "", ""], "left, right, right-hand tray, center")
+          root.same(root.bar.popoutAlignOf(null), "", "no owner")
+          // The shell's panel asks through the plugin api, where the api has the hook.
+          var api = root.instanceOf("test.reel").bar
+          if (api && "_popoutAlignOf" in api)
+            root.same(api.popoutAlignOf(root.instanceOf("test.a")), "end", "through the plugin api")
+        }, 10],
+        configure(function(bar) { root.layout(bar, { left: [{ id: "omarchy.menu" }, { id: "test.tray" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.a" }], tray: [{ id: "test.inner" }] }) }),
+        [function() {
+          if (typeof root.bar.popoutAlignOf !== "function") return
+          root.same(root.bar.popoutAlignOf(root.instanceOf("test.inner")), "start", "a left-hand tray's drawer")
+        }, 10]
+      ])
     )
 
     // The same drags on each edge, Pill and default, zoomed and not.
@@ -807,6 +828,66 @@ ShellRoot {
         registry.revision++
       }, 300],
       [function() { root.check(!!root.instanceOf("yakumy.station") && !("bridgeCurrent" in root.instanceOf("yakumy.station")), "the shell's component wins once it has one") }, 10]
+    ]))
+
+    // Station stays the selected bar and runs another bar whole: Omarchy's own from the
+    // installed host, then a third-party bar from the folder beside Station's, with
+    // Station's logo as a saved row as the service adds it.
+    function hostedChecks(id) {
+      return [function() {
+        root.check(root.fullBar.instances.length === 0, "Station's own bars are gone")
+        root.check(!!root.fullBar.hosted && typeof root.fullBar.hosted.moduleWidgets === "function", id + " is loaded")
+        root.same(root.fullBar.shownBar, id, "the bar shown is reported as " + id)
+        root.same(root.fullBar.moduleWidgets("yakumy.station").length, 2, "the hosted bar draws Station's logo on each output")
+        // The shell never compiles the selected bar's own widget, so Station hands it over.
+        var station = root.fullBar.debugBarGeometry().filter(function(row) { return row.id === "yakumy.station" })
+        root.check(station.length === 2 && station.every(function(row) { return row.itemVisible && row.width > 0 }),
+          "Station's widget is drawn on the hosted bar: " + JSON.stringify(station))
+        root.same(Object.keys(root.fullBar.screenBarSizes).length, 2, "the hosted bar's reserved sizes are passed on")
+        root.check(root.fullBar.barSize > 0 && root.fullBar.position === "top", "its size and position are passed on")
+        var shell = root.fullBar.hosted.shell
+        root.check(!!shell && shell !== host && shell.serviceFor("yakumy.station") === null, "the hosted bar gets no service")
+      }, 10]
+    }
+    all = all.concat(scenario("a hosted bar replaces Station's bars, and gives way to them again", [
+      // As in the real shell: Station is the selected bar, so its widget is never
+      // compiled by the shell, and the hosted bar must get Station's own component.
+      [function() {
+        var next = Object.assign({}, registry.widgets)
+        next["yakumy.station"] = { component: null }
+        registry.widgets = next
+        registry.revision++
+      }, 10],
+      configure(function(bar) {
+        root.layout(bar, { left: [{ id: "omarchy.menu" }, { id: "yakumy.station" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.b" }] })
+        bar.stationHost = "omarchy.bar"
+      }, 4000),
+      hostedChecks("omarchy.bar"),
+      configure(function(bar) { bar.stationHost = Quickshell.env("STATION_HOST_BAR") || "test.hostbar" }, 4000),
+      hostedChecks(Quickshell.env("STATION_HOST_BAR") || "test.hostbar"),
+      // Straight from one hosted bar to one that is not installed.
+      configure(function(bar) { bar.stationHost = "nobody.bar" }, 1500),
+      [function() {
+        root.check(root.fullBar.instances.length === 2 && !root.fullBar.hosted, "a bar that is not installed gives way to Station's")
+        root.same(root.fullBar.hostBarUrl, "", "no entry is built from the previous bar's manifest")
+        root.same(root.fullBar.shownBar, "", "Station's bars are reported as shown")
+      }, 10],
+      configure(function(bar) { bar.stationHost = Quickshell.env("STATION_HOST_BAR") || "test.hostbar" }, 4000),
+      [function() {
+        root.check(!!root.fullBar.hosted && root.fullBar.failedHostBar === "", "a new choice clears the old failure")
+      }, 10],
+      configure(function(bar) {
+        root.layout(bar, { left: [{ id: "omarchy.menu" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.b" }] })
+        bar.stationHost = ""
+      }, 3000),
+      [function() {
+        root.check(root.fullBar.instances.length === 2 && !root.fullBar.hosted, "Station's bars are back")
+        var next = Object.assign({}, registry.widgets)
+        next["yakumy.station"] = { component: testStation }
+        registry.widgets = next
+        registry.revision++
+      }, 300],
+      [function() { root.bar = root.fullBar.instances[0] }, 10]
     ]))
 
     steps = all
