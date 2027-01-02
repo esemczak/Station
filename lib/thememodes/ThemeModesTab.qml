@@ -18,6 +18,8 @@ Column {
   readonly property var wallpaper: service ? service.wallpaper : null
   readonly property var prefs: ThemeModes.settings(owner ? owner.preferences : null)
   readonly property var themes: wallpaper ? wallpaper.themes : []
+  // What Omarchy shows now, as a preset; null until the theme list and theme are read.
+  readonly property var capture: wallpaper ? ThemeModes.captured(themes, wallpaper.themeName, wallpaper.themePath) : null
   readonly property real pad: tokens.regionPadH
   // { mode, kind } while a chooser covers the preview canvas; kind is "theme" or "background".
   property var picker: null
@@ -229,6 +231,20 @@ Column {
                 color: card.active ? Commons.Color.popups.text : root.tokens.textDim
                 font.family: Style.font.family
                 font.pixelSize: Style.font.caption
+              }
+              Ui.Button {
+                objectName: card.modelData + "UseCurrentButton"
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(implicitWidth, parent.width)
+                height: Style.spacing.controlHeight
+                radius: Style.cornerRadius
+                bordered: true
+                foreground: Commons.Color.popups.text
+                text: "Use current theme"
+                enabled: !!root.service && !!root.capture && !(root.owner && root.owner.busy)
+                  && !ThemeModes.holds(root.prefs, card.modelData, root.capture)
+                opacity: enabled ? 1 : root.tokens.disabledOpacity
+                onClicked: root.service.setThemeModeFromCurrent(card.modelData)
               }
             }
           }

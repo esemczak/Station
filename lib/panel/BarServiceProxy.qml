@@ -78,6 +78,7 @@ QtObject {
   function setThemeModeStart(mode, value) { return call("setThemeModeStart", [mode, value]) }
   function setThemeModeTheme(mode, name) { return call("setThemeModeTheme", [mode, name]) }
   function setThemeModeBackground(mode, path) { return call("setThemeModeBackground", [mode, path]) }
+  function setThemeModeFromCurrent(mode) { return call("setThemeModeFromCurrent", [mode]) }
   function switchStation(value) { return call("switchStation", [value]) }
   function showWorkspace(value, output) { return call("showWorkspace", [value, output]) }
   function setSetting(name, value) { return call("setSetting", [name, value]) }

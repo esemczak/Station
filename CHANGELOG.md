@@ -4,8 +4,8 @@ Saved settings stay as they are. Three settings are added, and none changes anyt
 you choose it. Workspace assignments are also saved by display.
 
 - Add the Theme Modes tab: a light and a dark preset, each a theme and background,
-  switched by hand, by schedule or by power source. IPC: `setThemeMode`,
-  `toggleThemeMode`, `followAutomaticTheme`.
+  switched by hand, by schedule or by power source. Use current theme saves what is on
+  screen as either preset. IPC: `setThemeMode`, `toggleThemeMode`, `followAutomaticTheme`.
 - Add a laptop screensaver to the Displays tab: a drifting clock, calendar and weather on
   the laptop while you work on an external display, with the backlight dimmed and
   restored exactly. IPC: `setScreensaver`, `setScreensaverBrightness`.

@@ -219,6 +219,7 @@ Ui.Panel {
     function setThemeModeStart(mode, value) { return root.service ? root.service.setThemeModeStart(mode, value) : undefined }
     function setThemeModeTheme(mode, name) { return root.service ? root.service.setThemeModeTheme(mode, name) : undefined }
     function setThemeModeBackground(mode, path) { return root.service ? root.service.setThemeModeBackground(mode, path) : undefined }
+    function setThemeModeFromCurrent(mode) { return root.service ? root.service.setThemeModeFromCurrent(mode) : undefined }
   }
 
   QtObject {

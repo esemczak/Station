@@ -863,6 +863,7 @@ Item {
   function setThemeModeStart(mode, value) { return themeModesController.setStart(mode, value) }
   function setThemeModeTheme(mode, name) { return themeModesController.setTheme(mode, name) }
   function setThemeModeBackground(mode, path) { return themeModesController.setBackground(mode, path) }
+  function setThemeModeFromCurrent(mode) { return themeModesController.useCurrent(mode) }
   function acquireStockLeases() { return leases.acquireStockLeases() }
   function setPanelWanted(value) { return panel.setPanelWanted(value) }
   function setPanelScreenName(value) { return panel.setPanelScreenName(value) }

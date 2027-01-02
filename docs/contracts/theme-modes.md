@@ -19,6 +19,11 @@ schedule or by power source. The owner is `ThemeModesController`; the policy is
   Wallpaper tab uses (see [Wallpaper](wallpaper.md#theme-and-background-choosers)). A
   background is offered only for the preset's theme. Choosing a theme resets its
   background to the theme's default.
+- Use current theme, under each preview, saves the theme and background Omarchy shows now
+  as that preset. It applies nothing and leaves the mode and automatic switching alone.
+  A background the theme does not list, such as a custom image or a video, is saved as
+  none, so Omarchy chooses at the next switch. The button is disabled while the preset
+  already holds what is shown, the theme list is loading, or a switch is running.
 - Every choice saves at once. There is no Apply: a change to the preset in use applies
   at once, and a change to the other preset waits for the next switch.
 

@@ -224,7 +224,8 @@ on that background. In Per monitor, a theme background goes on the selected moni
 
 Keep a **Light** and a **Dark** preset, each a theme and one of its backgrounds. Switch
 by hand, or let Station switch **by schedule** (light and dark start times) or **by power
-source** (dark on battery). For keys:
+source** (dark on battery). **Use current theme** saves what is on screen as either preset.
+For keys:
 
 ```bash
 omarchy-shell yakumy.station toggleThemeMode

@@ -102,6 +102,25 @@ Item {
     return "ok"
   }
 
+  // Saves what Omarchy shows now as a preset. Nothing is applied: for the mode in use
+  // it is already on screen, and the other preset waits for the next switch.
+  function useCurrent(mode) {
+    if (mode !== "light" && mode !== "dark") return "invalid"
+    // During a switch the theme last read may be the one being left.
+    if (switcher.running || awaitingRead || pendingMode || wallpaperBusy) {
+      showNotice("Wait for the theme change to finish, then try again.")
+      return "busy"
+    }
+    var capture = ThemeModes.captured(themes, currentTheme, currentBackground)
+    if (!capture) return "invalid"
+    var patch = {}
+    patch[mode + "Theme"] = capture.theme
+    patch[mode + "Background"] = capture.background
+    update(patch)
+    showNotice("Saved " + Wallpaper.themeEntry(themes, capture.theme).label + " as the " + mode + " preset.")
+    return "ok"
+  }
+
   function showNotice(message, error) {
     notice = message; noticeError = error === true
     if (message) noticeTimer.restart()

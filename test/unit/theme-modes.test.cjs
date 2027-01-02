@@ -71,3 +71,26 @@ test('a resolved bundled background counts as the same file within the theme', (
   assert.equal(modes.sameBackground(bg, '/s/current/theme/backgrounds/2.png'), false);
   assert.equal(modes.sameBackground(bg, ''), false);
 });
+
+test('the theme on screen is captured with its background, only when the lists hold them', () => {
+  const list = [{name: 'x', label: 'X', default: '/usr/x/1.png', backgrounds: [
+    {path: '/usr/x/1.png', omarchy: '/state/theme/backgrounds/1.png', file: '1.png'},
+    {path: '/home/u/x/2.png', omarchy: '/home/u/x/2.png', file: '2.png'}]}];
+  assert.deepEqual(modes.captured(list, 'x', '/state/theme/backgrounds/1.png'), {theme: 'x', background: '/usr/x/1.png'});
+  assert.deepEqual(modes.captured(list, 'x', '/home/u/x/2.png'), {theme: 'x', background: '/home/u/x/2.png'});
+  // A custom image or video is never mistaken for a theme background with the same file name.
+  assert.deepEqual(modes.captured(list, 'x', '/home/u/Pictures/1.png'), {theme: 'x', background: ''});
+  assert.deepEqual(modes.captured(list, 'x', ''), {theme: 'x', background: ''});
+  assert.equal(modes.captured(list, 'gone', '/usr/x/1.png'), null);
+  assert.equal(modes.captured([], 'x', ''), null);
+  assert.equal(modes.captured(list, '', ''), null);
+});
+
+test('a preset matches the capture only when its theme and background both do', () => {
+  const p = modes.settings({lightTheme: 'x', lightBackground: '/usr/x/1.png', darkTheme: 'x'});
+  const capture = {theme: 'x', background: '/usr/x/1.png'};
+  assert.equal(modes.holds(p, 'light', capture), true);
+  assert.equal(modes.holds(p, 'dark', capture), false);
+  assert.equal(modes.holds(p, 'dark', {theme: 'x', background: ''}), true);
+  assert.equal(modes.holds(p, 'light', null), false);
+});
