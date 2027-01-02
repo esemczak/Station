@@ -2,6 +2,10 @@
 <!-- code: lib/bars/omarchy/** Bar.qml test/lint/bar-upstream.py -->
 # Omarchy's bar and Station's bar
 
+This fork does not run Station's bar
+([why](fork.md)). The code and these checks stay for
+upstream merges.
+
 Other plugins are written for Omarchy's bar and tested on it. Station's bar replaces it
 ([why](decisions.md#keep-the-adapted-bar-whole)), so a difference nobody chose is a bug
 for those plugins. Station's bar is therefore **Omarchy's bar plus a written list of

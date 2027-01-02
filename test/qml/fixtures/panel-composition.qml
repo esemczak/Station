@@ -151,7 +151,7 @@ ShellRoot {
         // Each tab is built the first time the open panel shows it: show every one.
         if (!require(step === 6 || station.builtTabs === 1 << station.selectedTab, "only the shown tab is built")) return
         for (var shown = 0; shown < 8; shown++) station.selectedTab = shown
-        if (!require(station.builtTabs === 255, "each shown tab is built")) return
+        if (!require(station.builtTabs === (255 & ~4), "each shown tab but the hidden Bar is built")) return
         station.selectedTab = 6
       } else if (step === 2 || step === 7) {
         if (!require(root.state.rememberedTab === 6, "tab setter")) return
@@ -183,6 +183,8 @@ ShellRoot {
         console.log("PANEL_COMPOSITION_PASS direct and bridge paths, eight populated tabs, intent, key action and fast confirmed indicator")
       } else if (step >= 11 && step <= 22) {
         var index = Math.floor((step - 11) / 2)
+        // The hidden Bar tab is never built here; test/qml/bar-tab.py covers it.
+        if (index === 2) { step++; return }
         var content = find(station, "stationTabContent", [])
         var tab = content.children[index].item
         if (step % 2 === 1) {
@@ -205,7 +207,7 @@ ShellRoot {
               && Math.abs(layout.width - controls.width) < 1, "equal frames " + index)) return
         }
       } else if (step === 23) {
-        console.log("PANEL_GEOMETRY_PASS six portrait tabs with equal frames and centered dividers")
+        console.log("PANEL_GEOMETRY_PASS five portrait tabs with equal frames and centered dividers")
         station.open()
         var tab = find(station, "stationTabContent", []).children[1].item
         station.selectedTab = 1
@@ -275,12 +277,9 @@ ShellRoot {
         console.log("PANEL_KEYS_PASS portrait keybinding rows and centered conflict actions")
         var content = find(station, "stationTabContent", [])
         var settingsTrack = find(content.children[7].item, "switchTrack", [])
-        var barTrack = find(find(content.children[2].item, "barEnabledSwitch", []), "switchTrack", [])
-        if (!require(content.children[7].item.narrow && settingsTrack && barTrack
+        if (!require(content.children[7].item.narrow && settingsTrack
             && settingsTrack.width === Math.round(Style.space(44) * 0.7)
-            && settingsTrack.height === Math.round(Style.space(24) * 0.7)
-            && barTrack.width === Math.round(Style.space(32) * 0.7)
-            && barTrack.height === Math.round(Style.space(18) * 0.7), "portrait switches at 70%")) return
+            && settingsTrack.height === Math.round(Style.space(24) * 0.7), "portrait switches at 70%")) return
         console.log("PANEL_SWITCH_PASS portrait switches at 70%")
         stop(); Qt.quit(); return
       }

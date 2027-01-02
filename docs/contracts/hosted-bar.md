@@ -2,6 +2,9 @@
 <!-- code: Bar.qml lib/bars/BarSettingsController.qml lib/bars/BarTab.qml lib/platform/Recovery.js -->
 # A hosted bar
 
+Not in use in this fork, which is a widget on Omarchy's bar
+([why](../fork.md)). Kept for upstream merges.
+
 Omarchy loads the service of a plugin with the `bar` kind only while that plugin is the
 selected bar, and enabling one replaces `bar.id`. So Station stays selected, and can run
 another bar whole in place of its own.

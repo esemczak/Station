@@ -69,7 +69,7 @@ ShellRoot {
       if (step < 6) {
         station.selectedTab = step
       } else if (step === 6) {
-        if (!require(station.builtTabs === 63, "each shown tab stays built: " + station.builtTabs)) return
+        if (!require(station.builtTabs === (63 & ~4), "each shown tab stays built: " + station.builtTabs)) return
         // Simulate expanded notices/conflicts without attaching a live service.
         var column = find(station, "stationTabContent", [])
         extra = Qt.createQmlObject('import QtQuick; Item { width: 1; height: 2000 }', column)

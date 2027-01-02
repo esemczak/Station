@@ -8,11 +8,14 @@ const { qmlFunction } = require('../helpers/bar-settings.cjs');
 const service = runtimeSource();
 const contract = read('lib/panel/ServiceContract.js');
 
-test('4.0 manifest exposes the full bar alongside the widget and service', () => {
+test('the manifest is a widget and a service, so the bar of Omarchy stays selected', () => {
   const manifest = JSON.parse(read('manifest.json'));
   assert.equal(manifest.version, '4.7.2');
-  assert.deepEqual(manifest.kinds, ['bar', 'bar-widget', 'service']);
-  assert.equal(manifest.entryPoints.bar, 'Bar.qml');
+  assert.deepEqual(manifest.kinds, ['bar-widget', 'service']);
+  assert.equal(manifest.entryPoints.bar, undefined);
+  // With another bar selected, Station's gap and blur rules must not run.
+  assert.match(read('lib/bars/BarSettingsController.qml'), /ownBar: activeHostBar === "" && activeShellBar\(\)/);
+  assert.match(read('Service.qml'), /active: root\.started && root\.configLoaded && barSettings\.ownBar/);
 });
 
 test('full-bar entry reads live service bars before the shell.json mirror', () => {

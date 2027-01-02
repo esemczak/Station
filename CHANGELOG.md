@@ -1,17 +1,17 @@
-# Unreleased — Theme modes and a laptop screensaver
+# Unreleased — Omarchy's own bar, theme modes and a laptop screensaver
 
-Saved settings stay as they are. Three settings are added, and none changes anything until
+Saved settings stay as they are. Two settings are added, and none changes anything until
 you choose it. Workspace assignments are also saved by display.
 
+- Stop replacing Omarchy's bar. Station is now a widget on it, so Omarchy's own widgets
+  work in full again, such as "Use a local model" in the Agents panel. Per-monitor bars
+  and the Bar tab are gone. See Bars in the README for the command to run once.
 - Add the Theme Modes tab: a light and a dark preset, each a theme and background,
   switched by hand, by schedule or by power source. Use current theme saves what is on
   screen as either preset. IPC: `setThemeMode`, `toggleThemeMode`, `followAutomaticTheme`.
 - Add a laptop screensaver to the Displays tab: a drifting clock, calendar and weather on
   the laptop while you work on an external display, with the backlight dimmed and
   restored exactly. IPC: `setScreensaver`, `setScreensaverBrightness`.
-- Add a Margin slider to the Bar tab: an Omarchy default bar's space from the screen edge,
-  from 0 (flush, as Omarchy's own bar) to 32 px, per monitor. Until you move it the bar
-  keeps its present space. Pill keeps its own.
 - Keep each monitor's workspaces when it comes back on another connector after a restart
   or reconnect. The Repetitive counts and Non-repetitive lists were saved by connector,
   so a swap could reset every monitor to the default split. They are now saved by

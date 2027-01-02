@@ -31,7 +31,8 @@ Item {
   // Station's bars stand in. null until the first report.
   property var shownBar: null
   readonly property string activeHostBar: shownBar !== null ? String(shownBar) : (hostBar || "")
-  readonly property bool ownBar: activeHostBar === ""
+  // False on Omarchy's own bar too, so Station's gap and blur rules stay off it.
+  readonly property bool ownBar: activeHostBar === "" && activeShellBar()
   onHostBarChanged: scheduleReconcile()
   readonly property bool stationRowSaved: {
     var shellBar = hostConfig ? (hostConfig.bar || hostConfig) : null

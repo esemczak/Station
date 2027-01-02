@@ -28,7 +28,7 @@
 https://github.com/user-attachments/assets/04108926-8700-49e7-bef5-c98495b69125
 
 Station is a multi-monitor manager for Omarchy. It helps you arrange your monitor
-layout, manage how workspaces are assigned, place and customize each monitor's bar,
+layout, manage how workspaces are assigned,
 and set one wallpaper across all of your monitors. When you use a multi-monitor setup,
 you are "Stationary", right? That's where the name Station comes from.
 
@@ -54,9 +54,9 @@ What this fork adds to the original:
   power source.
 - **Laptop screensaver:** a clock, calendar and weather on the laptop screen while you
   work on an external display.
-- **Bar margin:** a per-monitor Margin slider for the Omarchy default bar style, from
-  flush with the screen edge to 32 px.
-- Smaller fixes to the bar position control and the panel's control rows.
+- **Omarchy's own bar:** Station is a widget on it instead of replacing it, so there are
+  no per-monitor bars. See [Bars](#bars).
+- Smaller fixes to the panel's control rows.
 
 ---
 
@@ -93,7 +93,7 @@ another monitor manager, such as hyprmoncfg, or a personal `workspaces.lua` that
 shortcuts that are already taken unbound.
 
 Start with **Displays** to arrange your screens, then **Workspaces** to choose how
-workspaces are assigned. **Bar**, **Windows**, **Color Match** and **Wallpaper**
+workspaces are assigned. **Windows**, **Color Match** and **Wallpaper**
 customize the look. **Keybindings** lets you change any shortcut.
 
 ## Displays
@@ -152,34 +152,16 @@ direction. It works in Station mode.
 
 ## Bars
 
-![Bar tab](docs/assets/readme/bar-tab.gif)
+This fork does not replace Omarchy's bar. Station is a widget on it, with the logo, the
+workspace numbers and the open apps together, and every other widget works as Omarchy
+made it. The original project's per-monitor bars and Bar tab are not available here.
 
-If you use a bar of your own (a clone of Omarchy's bar, or another bar plugin), choose it
-in the Bar tab's **Bar:** menu. Station runs it as it is, with Station's widget added to
-it: the logo, the station numbers and the open apps move together as one widget there.
-Station's own per-monitor bars and their controls are then off. A fresh install that finds
-another bar asks you once, in that menu. A bar plugin with its own service can't be run
-this way. Removing Station selects your bar again.
+If you are coming from a version that replaced the bar, select Omarchy's bar once and
+put the widget on it, right after updating:
 
-With Station's bars on, every monitor gets its own bar. Select a monitor to show or hide its bar, move it to
-any edge with the arrows, and set its content size, height, width, background and
-style. You can also drag a bar's free area toward another
-edge, drag any widget (Station's logo and its indicator, each on its own) to a new place, and pull one off the bar to
-remove it.
-
-**Background:** Solid color, Transparent or Blur. **Style:** Omarchy's default bar or
-separate Pills.
-
-Widgets from other plugins work on Station's bars, except those that need their own
-background service, such as a copy of Omarchy's volume widget. Omarchy gives that
-service only to its own bar, so on Station's bar such a widget shows but does nothing,
-unless its plugin [brings its own link](docs/widget-services.md) to that service.
-
-![Pill bar with solid color background](docs/assets/readme/pill-bar-solid-color.png)
-
-![Pill bar with blur background](docs/assets/readme/pill-bar-blur.png)
-
-![Bar with transparent background](docs/assets/readme/bar-transparent.png)
+```bash
+omarchy bar reset && omarchy bar put yakumy.station --after omarchy.menu
+```
 
 ## Windows
 

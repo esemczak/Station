@@ -90,7 +90,8 @@ Item {
   // A hosted bar's one edge on every monitor.
   readonly property string hostedBarPosition: barSettings.hostedBarPosition
   readonly property var barOptions: barSettings.barOptions
-  readonly property bool barChoicePending: barSettings.choicePending
+  // The question lives in the Bar tab, so a hidden tab asks nothing.
+  readonly property bool barChoicePending: barSettings.choicePending && !Tabs.hidden(Tabs.index("bar"))
   readonly property alias workspaceWidgetEnabled: leases.workspaceWidgetEnabled
   readonly property alias windowSettingsBusy: windowSettings.windowSettingsBusy
   readonly property var colorMatch: colorMatchController.snapshot
@@ -111,7 +112,7 @@ Item {
   readonly property alias panelEvacuationFrom: panel.panelEvacuationFrom
   readonly property alias panelEvacuationReleases: panel.panelEvacuationReleases
   // While the first start's bar question is open, the panel opens where it is answered.
-  readonly property int rememberedTab: barSettings.choicePending ? Tabs.index("bar") : panel.rememberedTab
+  readonly property int rememberedTab: barChoicePending ? Tabs.index("bar") : panel.rememberedTab
   readonly property alias rememberedDisplayName: panel.rememberedDisplayName
 
   // A preview is an editing session, not a lock: the draft stays editable
@@ -701,7 +702,7 @@ Item {
     activeNoticeDue = false
     activeNoticeFallback.stop()
     Quickshell.execDetached(["notify-send", "Station", "Station is active. SUPER+1…0 now switch stations."
-      + (barSettings.choicePending ? " Using another bar? Open Station and choose it in the Bar tab." : "")])
+      + (barChoicePending ? " Using another bar? Open Station and choose it in the Bar tab." : "")])
     persisted.activeNoticeShown = true
     store.saveState()
   }

@@ -125,10 +125,17 @@ test('tab presentation identities agree with all nine instantiated feature tabs'
   assert.equal(Tabs.index("unknown"), -1);
   for (const value of [-1, 9, 1.5, "2", null, NaN]) assert.equal(Tabs.validIndex(value), false);
   for (let i = 0; i < order.length; i++) {
-    assert.equal(Tabs.validIndex(i), true);
-    assert.equal(Tabs.next(i, 1), (i + 1) % order.length);
-    assert.equal(Tabs.next(i, -1), (i + order.length - 1) % order.length);
+    assert.equal(Tabs.hidden(i), order[i] === 'Bar');
+    assert.equal(Tabs.validIndex(i), order[i] !== 'Bar');
   }
+  // Tab and Shift+Tab step over the hidden Bar tab, and leave it if it is ever selected.
+  const shown = order.map((_, i) => i).filter(i => !Tabs.hidden(i));
+  shown.forEach((tab, i) => {
+    assert.equal(Tabs.next(tab, 1), shown[(i + 1) % shown.length]);
+    assert.equal(Tabs.next(tab, -1), shown[(i + shown.length - 1) % shown.length]);
+  });
+  assert.equal(Tabs.next(Tabs.index('bar'), 1), Tabs.index('displays'));
+  assert.match(read('lib/panel/TabRail.qml'), /visible: !Tabs\.hidden\(index\)/);
 });
 
 test('key capture is active only on the opened Keybindings tab without knowing its ordinal', () => {

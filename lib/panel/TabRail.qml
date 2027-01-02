@@ -41,6 +41,7 @@ Flickable {
         required property int index
         required property string modelData
         readonly property bool conflicted: index === Tabs.index("keybindings") && tabRail.conflictCount > 0
+        visible: !Tabs.hidden(index)
         height: tabs.height
         // 28px between tabs; the row's left margin carries the 24px
         // region inset so the first tab still aligns with the logo.
