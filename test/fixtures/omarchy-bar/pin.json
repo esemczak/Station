@@ -1,11 +1,11 @@
 {
   "source": "https://github.com/omacom/omarchy",
-  "commit": "60e48dc4c39b957f37abcb1ec4e3b816cb02bc4d",
-  "describe": "v4.6.0-rc1-1086-g60e48dc4c",
-  "reviewed": "2026-12-20",
+  "commit": "470ba00c2fc246eaa5903863d9a81c48225687e1",
+  "describe": "v4.6.3",
+  "reviewed": "2027-01-02",
   "files": {
-    "Bar.qml": "dadbd0c47eee29057df841a28fc12046b734d1cfe9bf7031c9e38ca88e7437b9",
-    "BarModel.js": "bb94128b93b161ac55e10ce8a9d3d376f99afab53316ad361a8e7bf4603d04a5"
+    "Bar.qml": "3a50521b7a97ba62daad190443754d7538f328b0cf563667d0b446ac6f90ba7f",
+    "BarModel.js": "c54906d2e6ad196cfd22a8e4b9589d8fb5ed76f898d8b9b5e2a1593e0920236e"
   },
   "older": {
     "v4.6.0-rc1-334-gf0dc841c9": {

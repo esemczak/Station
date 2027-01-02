@@ -159,14 +159,6 @@ Item {
     return ""
   }
 
-  function popoutAlignOf(owner) {
-    for (var i = 0; i < moduleSlots.length; i++) {
-      var slot = moduleSlots[i]
-      if (slot && slot.activeItem === owner) return BarModel.popoutAlign(slot.region, slot.trayHostRegion)
-    }
-    return ""
-  }
-
   // Reported by the open panel. Only a screen name and four numbers are kept,
   // whoever reports them; the section comes from the bar's own layout.
   function notePopoutCard(card) {
@@ -432,7 +424,6 @@ Item {
       _switchPanelFrom: function(owner, direction) { return root.switchPanelFrom(owner, direction) },
       _notePopoutCard: function(card) { root.notePopoutCard(card) },
       _popoutCardFor: function(owner) { return root.popoutCardFor(owner) },
-      _popoutAlignOf: function(owner) { return root.popoutAlignOf(owner) },
       _targetBelongsToWindow: function(target, window) { return root.targetBelongsToWindow(target, window) },
       _moduleWidgets: function(requestedId) {
         return String(requestedId || "") === String(moduleName || "")
@@ -760,6 +751,23 @@ Item {
 
   function releasePopout(owner) {
     if (activePopout === owner) activePopout = null
+  }
+
+  function closePopouts() {
+    var popouts = activePopout ? [activePopout] : []
+    for (var i = 0; i < widgetHosts.length; i++) {
+      var host = widgetHosts[i]
+      var widget = host && host.activeItem
+      if (widget && widget.opened === true && popouts.indexOf(widget) === -1) popouts.push(widget)
+    }
+    for (var j = 0; j < popouts.length; j++) {
+      var popout = popouts[j]
+      try {
+        if (popout && typeof popout.close === "function") popout.close()
+      } catch (error) {
+        console.warn("bar popout close() threw:", error)
+      }
+    }
   }
 
   readonly property bool vertical: position === "left" || position === "right"
@@ -2896,7 +2904,6 @@ Item {
     // The widgets the list shows, by their keys (root.layoutWidgets).
     property var keys: []
     property string region: ""
-    property string trayHostRegion: ""
     // The edge of each module that stays put when the module grows: the side
     // this list is anchored by. The centered box grows both ways.
     property string fixedEdge: "center"
@@ -2949,7 +2956,6 @@ Item {
             required property var modelData
             widgetKey: modelData.key
             region: moduleListRoot.region
-            trayHostRegion: moduleListRoot.trayHostRegion
             fixedEdge: BarModel.slotEdge(moduleListRoot.keys.length, moduleListRoot.keys.indexOf(modelData.key), moduleListRoot.fixedEdge, moduleListRoot.firstEdge, moduleListRoot.lastEdge)
             pool: moduleListRoot.pool
             window: moduleListRoot.window
@@ -3194,7 +3200,6 @@ Item {
 
     property string widgetKey: ""
     property string region: ""
-    property string trayHostRegion: ""
     property string fixedEdge: "center"
     property var pool: null
     // The bar surface its section is drawn on.
@@ -3397,7 +3402,6 @@ Item {
     }
     Binding { target: traySectionLoader.item; property: "window"; value: slot.window }
     Binding { target: traySectionLoader.item; property: "pool"; value: slot.pool }
-    Binding { target: traySectionLoader.item; property: "trayHostRegion"; value: slot.region }
     // Its widgets grow from the edge the tray anchors the section by.
     Binding { target: traySectionLoader.item; property: "fixedEdge"; value: slot.hostsTraySection && slot.activeItem.sectionEdge || "center" }
 

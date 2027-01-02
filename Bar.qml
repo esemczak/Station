@@ -352,6 +352,26 @@ Item {
       if (instances[i] && instances[i] !== source) instances[i].closeActivePopout()
   }
 
+  // Omarchy's "close all windows" closes every open panel and the tray's popups with it.
+  function closePopouts() {
+    if (!hosted) {
+      for (var i = 0; i < instances.length; i++) if (instances[i]) instances[i].closePopouts()
+      return
+    }
+    if (typeof hosted.closePopouts === "function") return hosted.closePopouts()
+    // A bar from before Omarchy 4.6.2: the shell closes each widget of a bar without this
+    // function, and asks Station instead while Station hosts it.
+    Object.keys(hostedRegistry.widgets).forEach(function(id) {
+      hostCall("moduleWidgets", [id], []).forEach(function(widget) {
+        try {
+          if (widget && widget.opened !== false && typeof widget.close === "function") widget.close()
+        } catch (error) {
+          console.warn("bar widget " + id + " close() threw:", error)
+        }
+      })
+    })
+  }
+
   function requestMonitorPosition(instance, position) {
     if (!instance || !instance.targetScreenName) return "invalid"
     var api = BarBridge.current()

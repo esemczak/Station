@@ -516,28 +516,7 @@ ShellRoot {
         [function() { root.same(root.ids("tray"), ["test.inner", "test.reel"], "dropped in") }, 10]
       ], drag("test.inner", "tray", "omarchy.menu", "left", 0.8), [
         [function() { root.same(root.ids("tray"), ["test.reel"], "dragged out"); root.same(root.ids("left"), ["omarchy.menu", "test.inner"], "left") }, 10]
-      ])),
-
-      // A panel from the left or right section opens at that end of the bar, and one
-      // from the tray's drawer follows the side the tray sits on.
-      scenario("a panel aligns to its section's end of the bar", [
-        configure(function(bar) { root.layout(bar, { left: [{ id: "omarchy.menu" }, { id: "test.reel" }], center: [{ id: "omarchy.clock" }, { id: "test.b" }], right: [{ id: "test.a" }, { id: "test.tray" }], tray: [{ id: "test.inner" }] }) }),
-        [function() {
-          if (typeof root.bar.popoutAlignOf !== "function") return root.check(false, "the bar answers popoutAlignOf")
-          var align = function(name) { return root.bar.popoutAlignOf(root.instanceOf(name)) }
-          root.same(["test.reel", "test.a", "test.inner", "omarchy.clock", "test.b"].map(align), ["start", "end", "end", "", ""], "left, right, right-hand tray, center")
-          root.same(root.bar.popoutAlignOf(null), "", "no owner")
-          // The shell's panel asks through the plugin api, where the api has the hook.
-          var api = root.instanceOf("test.reel").bar
-          if (api && "_popoutAlignOf" in api)
-            root.same(api.popoutAlignOf(root.instanceOf("test.a")), "end", "through the plugin api")
-        }, 10],
-        configure(function(bar) { root.layout(bar, { left: [{ id: "omarchy.menu" }, { id: "test.tray" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.a" }], tray: [{ id: "test.inner" }] }) }),
-        [function() {
-          if (typeof root.bar.popoutAlignOf !== "function") return
-          root.same(root.bar.popoutAlignOf(root.instanceOf("test.inner")), "start", "a left-hand tray's drawer")
-        }, 10]
-      ])
+      ]))
     )
 
     // The same drags on each edge, Pill and default, zoomed and not.
@@ -763,6 +742,19 @@ ShellRoot {
         root.check(root.fullBar.hideBarWidget("test.reel") && !root.fullBar.isBarWidgetOpen("test.reel"), "hide")
         root.same(root.fullBar.panelWidgetIdAt("right", 1), "yakumy.station", "the first panel in the right section")
       }, 100]
+    ]), scenario("closing every window closes every open panel, on each monitor", [
+      [function() {
+        var reels = root.fullBar.moduleWidgets("test.reel")
+        root.same(reels.length, 2, "one on each monitor")
+        reels[0].open()
+        // Open, though the bar does not hold it as its popout.
+        reels[1].opened = true
+        if (typeof root.fullBar.closePopouts !== "function") return root.check(false, "the bar answers closePopouts")
+        root.fullBar.closePopouts()
+        root.same(reels.map(function(reel) { return reel.opened }), [false, false], "closed")
+        root.check(root.fullBar.instances.every(function(one) { return !one.activePopout }), "no popout is held")
+        root.fullBar.closePopouts()
+      }, 50]
     ]), scenario("a click target reports its press while held", [
       [function() { root.press(root.slotOf("test.reel")) }, 60],
       [function() { root.same(root.instanceOf("test.reel").heldButtons, Qt.LeftButton, "held"); tc.mouseRelease(root.held, 5, 5) }, 60],
@@ -847,6 +839,12 @@ ShellRoot {
         root.check(root.fullBar.barSize > 0 && root.fullBar.position === "top", "its size and position are passed on")
         var shell = root.fullBar.hosted.shell
         root.check(!!shell && shell !== host && shell.serviceFor("yakumy.station") === null, "the hosted bar gets no service")
+        // Also on a hosted bar from before closePopouts, as OMARCHY_PATH can give.
+        var reels = root.fullBar.moduleWidgets("test.reel")
+        root.same(reels.length, 2, "the hosted bar draws a panel widget on each output")
+        reels.forEach(function(reel) { reel.opened = true })
+        if (typeof root.fullBar.closePopouts === "function") root.fullBar.closePopouts()
+        root.check(reels.every(function(reel) { return !reel.opened }), "the hosted bar's panels close")
       }, 10]
     }
     all = all.concat(scenario("a hosted bar replaces Station's bars, and gives way to them again", [
@@ -859,7 +857,7 @@ ShellRoot {
         registry.revision++
       }, 10],
       configure(function(bar) {
-        root.layout(bar, { left: [{ id: "omarchy.menu" }, { id: "yakumy.station" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.b" }] })
+        root.layout(bar, { left: [{ id: "omarchy.menu" }, { id: "yakumy.station" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.b" }, { id: "test.reel" }] })
         bar.stationHost = "omarchy.bar"
       }, 4000),
       hostedChecks("omarchy.bar"),
